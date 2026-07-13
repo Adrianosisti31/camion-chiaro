@@ -13,7 +13,7 @@ const legalDocumentVersions = {
 }
 
 const commercialDocumentVersions = {
-  contract: 'vygo-contratto-saas-b2b-2026-07-13',
+  contract: 'vygo-contratto-saas-b2b-2026-07-13-v2',
   commercialOrder: 'vygo-ordine-commerciale-2026-07-13',
   dpaAttachment: legalDocumentVersions.dpa,
 }
@@ -81,6 +81,7 @@ function validateAcceptedDocuments(acceptedDocuments) {
   if (!acceptedDocuments?.privacy) return 'Conferma la lettura dell Informativa Privacy.'
   if (!acceptedDocuments?.dpa) return 'Conferma la nomina privacy per l azienda.'
   if (!acceptedDocuments?.commercialOrder) return 'Accetta l ordine commerciale e il piano scelto.'
+  if (!acceptedDocuments?.specificClauses) return 'Approva specificamente le clausole importanti del contratto.'
   return ''
 }
 
@@ -249,6 +250,7 @@ export async function handler(event) {
         dpa: true,
         marketing: Boolean(acceptedDocuments.marketing),
         privacy: true,
+        specificClauses: true,
         terms: true,
       },
       companyName: company.name,

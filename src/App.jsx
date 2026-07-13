@@ -11785,6 +11785,7 @@ function CompanyLicenseGate({
     legalName: companyName,
   })
   const [billingLegalAccepted, setBillingLegalAccepted] = useState(false)
+  const [billingSpecificClausesAccepted, setBillingSpecificClausesAccepted] = useState(false)
   const [openLegalDocument, setOpenLegalDocument] = useState('')
   const [validationMessage, setValidationMessage] = useState('')
   const selectedPlanDetails = billingCheckoutPlans.find((plan) => plan.id === selectedPlan) ?? billingCheckoutPlans[1]
@@ -11815,6 +11816,11 @@ function CompanyLicenseGate({
       return
     }
 
+    if (!billingSpecificClausesAccepted) {
+      setValidationMessage('Approva anche le clausole specifiche del contratto prima di procedere.')
+      return
+    }
+
     setValidationMessage('')
     await onStartCheckout?.({
       acceptedDocuments: {
@@ -11822,6 +11828,7 @@ function CompanyLicenseGate({
         dpa: true,
         marketing: false,
         privacy: true,
+        specificClauses: true,
         terms: true,
       },
       billingProfile: billingForm,
@@ -11966,6 +11973,21 @@ function CompanyLicenseGate({
                 <LegalReadButton documentId="terms" onOpen={setOpenLegalDocument} />
                 <LegalReadButton documentId="privacy" onOpen={setOpenLegalDocument} />
                 <LegalReadButton documentId="dpa" label="Nomina" onOpen={setOpenLegalDocument} />
+              </span>
+            </span>
+          </label>
+
+          <label className="legal-check">
+            <input
+              checked={billingSpecificClausesAccepted}
+              onChange={(event) => setBillingSpecificClausesAccepted(event.target.checked)}
+              type="checkbox"
+            />
+            <span>
+              Approvo specificamente clausole su durata, rinnovo, recesso, penali se previste, sospensione,
+              modifiche servizio, limiti responsabilita, export/cancellazione dati e foro competente.
+              <span className="legal-link-row">
+                <LegalReadButton documentId="contract" label="Rileggi contratto" onOpen={setOpenLegalDocument} />
               </span>
             </span>
           </label>
