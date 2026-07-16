@@ -7248,9 +7248,7 @@ body:has(.app-shell) {
 }
 
 .trip-margin-form-grid input,
-.trip-margin-form-grid select,
-.trip-margin-cost-grid input,
-.trip-margin-cost-grid select {
+.trip-margin-cost-grid input {
   width: 100%;
   min-height: 38px;
   border: 1px solid #bae6fd;
@@ -7263,14 +7261,7 @@ body:has(.app-shell) {
   padding: 0 10px;
 }
 
-.trip-margin-form-grid select,
-.trip-margin-cost-grid select {
-  appearance: auto;
-  cursor: pointer;
-}
-
-.trip-margin-primary-field input,
-.trip-margin-primary-field select {
+.trip-margin-primary-field input {
   border-color: rgba(20, 184, 166, 0.7);
   background: #f0fdfa;
 }

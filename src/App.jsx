@@ -5655,10 +5655,38 @@ function formatCompactMoneyCents(cents = 0, currency = 'EUR') {
 }
 
 function parseMoneyToCents(value = '') {
-  const normalized = String(value)
+  const rawValue = String(value)
     .replace(/\s/g, '')
-    .replace(/\./g, '')
-    .replace(',', '.')
+    .replace(/[€]/g, '')
+    .trim()
+
+  if (!rawValue) return 0
+
+  const hasComma = rawValue.includes(',')
+  const hasDot = rawValue.includes('.')
+  let normalized = rawValue
+
+  if (hasComma && hasDot) {
+    const decimalSeparator = rawValue.lastIndexOf(',') > rawValue.lastIndexOf('.') ? ',' : '.'
+    const thousandSeparator = decimalSeparator === ',' ? '.' : ','
+    normalized = rawValue
+      .replace(new RegExp(`\\${thousandSeparator}`, 'g'), '')
+      .replace(decimalSeparator, '.')
+  } else if (hasComma) {
+    normalized = rawValue.replace(/\./g, '').replace(',', '.')
+  } else if (hasDot) {
+    const parts = rawValue.split('.')
+    if (parts.length > 2) {
+      const decimalPart = parts.at(-1)
+      normalized = decimalPart.length <= 2
+        ? `${parts.slice(0, -1).join('')}.${decimalPart}`
+        : rawValue.replace(/\./g, '')
+    } else {
+      const [, decimalPart = ''] = parts
+      normalized = decimalPart.length === 3 ? rawValue.replace(/\./g, '') : rawValue
+    }
+  }
+
   const amount = Number.parseFloat(normalized)
 
   return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) : 0
@@ -5676,22 +5704,6 @@ function parseDecimalInput(value = '') {
     : rawValue
   const parsed = Number.parseFloat(normalized)
   return Number.isFinite(parsed) ? parsed : 0
-}
-
-function buildNumberRangeOptions(start, end, step) {
-  const values = []
-  for (let value = start; value <= end + step / 2; value += step) {
-    values.push(Number(value.toFixed(2)))
-  }
-  return values
-}
-
-function formatPickerInteger(value = 0) {
-  return String(Math.round(Number(value) || 0))
-}
-
-function formatPickerDecimal(value = 0, digits = 2) {
-  return String((Number(value) || 0).toFixed(digits)).replace('.', ',')
 }
 
 function formatDecimalCurrency(value = 0, currency = 'EUR') {
@@ -17388,16 +17400,6 @@ function formatLiters(value = 0) {
   return `${new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 }).format(Number(value) || 0)} L`
 }
 
-const tripSalePriceOptions = buildNumberRangeOptions(0, 5000, 25)
-const tripKmOptions = buildNumberRangeOptions(0, 1500, 10)
-const tripKmPerLiterOptions = buildNumberRangeOptions(1.5, 8, 0.1)
-const tripFuelPriceOptions = buildNumberRangeOptions(1.2, 2.5, 0.05)
-const tripTargetMarginOptions = buildNumberRangeOptions(5, 60, 1)
-const tripAverageSpeedOptions = buildNumberRangeOptions(30, 100, 5)
-const tripServiceHoursOptions = buildNumberRangeOptions(0, 10, 0.5)
-const tripDriverHourlyCostOptions = buildNumberRangeOptions(10, 60, 1)
-const tripCostOptions = buildNumberRangeOptions(0, 2500, 25)
-
 function parseFuelDecimalValue(value = 0) {
   const parsed = Number.parseFloat(String(value ?? '').replace(/\s/g, '').replace(',', '.'))
   return Number.isFinite(parsed) ? parsed : 0
@@ -18144,7 +18146,7 @@ function ManagementControlWorkspace({
               <div>
                 <p className="overline">Margini e viaggi</p>
                 <h3>Calcolatore prezzo minimo viaggio</h3>
-                <span>Inserisci prezzo venduto e costi del servizio. Vygo calcola costo reale stimato, margine, prezzo minimo consigliato e quanto manca al margine obiettivo.</span>
+                <span>Inserisci prezzo venduto e costi del servizio. Puoi usare virgola o punto negli importi. Vygo stima le ore autista dai km e calcola costo reale, margine e prezzo minimo consigliato.</span>
               </div>
               <button className="secondary-button compact-button" onClick={resetTripMarginForm} type="button">
                 Pulisci viaggio
@@ -18154,122 +18156,114 @@ function ManagementControlWorkspace({
             <div className="trip-margin-form-grid">
               <label className="trip-margin-primary-field">
                 <span>Prezzo venduto al cliente</span>
-                <select onChange={(event) => updateTripMarginForm('salePrice', event.target.value)} value={tripMarginForm.salePrice}>
-                  <option value="">Scegli importo</option>
-                  {tripSalePriceOptions.map((value) => {
-                    const optionValue = formatPickerInteger(value)
-                    return <option key={optionValue} value={optionValue}>{optionValue} euro</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('salePrice', event.target.value)}
+                  placeholder="Es. 500,00 oppure 500.00"
+                  value={tripMarginForm.salePrice}
+                />
               </label>
               <label>
                 <span>Km viaggio</span>
-                <select onChange={(event) => updateTripMarginForm('km', event.target.value)} value={tripMarginForm.km}>
-                  <option value="">Scegli km</option>
-                  {tripKmOptions.map((value) => {
-                    const optionValue = formatPickerInteger(value)
-                    return <option key={optionValue} value={optionValue}>{optionValue} km</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('km', event.target.value)}
+                  placeholder="Es. 280"
+                  value={tripMarginForm.km}
+                />
               </label>
               <label>
                 <span>Consumo km/L</span>
-                <select onChange={(event) => updateTripMarginForm('kmPerLiter', event.target.value)} value={tripMarginForm.kmPerLiter}>
-                  <option value="">Media Vygo {data.averageKmPerLiter ? formatPickerDecimal(data.averageKmPerLiter, 1) : '3,2'} km/L</option>
-                  {tripKmPerLiterOptions.map((value) => {
-                    const optionValue = formatPickerDecimal(value, 1)
-                    return <option key={optionValue} value={optionValue}>{optionValue} km/L</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('kmPerLiter', event.target.value)}
+                  placeholder={`Media ${data.averageKmPerLiter ? data.averageKmPerLiter.toFixed(1).replace('.', ',') : '3,2'} - es. 3,5 o 3.5`}
+                  value={tripMarginForm.kmPerLiter}
+                />
               </label>
               <label>
                 <span>Prezzo gasolio €/L</span>
-                <select onChange={(event) => updateTripMarginForm('fuelPrice', event.target.value)} value={tripMarginForm.fuelPrice}>
-                  <option value="">Media cisterna {formatMoneyInput(averageFuelPriceCentsPerLiter)} €/L</option>
-                  {tripFuelPriceOptions.map((value) => {
-                    const optionValue = formatPickerDecimal(value, 2)
-                    return <option key={optionValue} value={optionValue}>{optionValue} €/L</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('fuelPrice', event.target.value)}
+                  placeholder={`Media ${formatMoneyInput(averageFuelPriceCentsPerLiter)} - es. 1,70 o 1.70`}
+                  value={tripMarginForm.fuelPrice}
+                />
               </label>
               <label>
                 <span>Margine target %</span>
-                <select onChange={(event) => updateTripMarginForm('targetMarginPercent', event.target.value)} value={tripMarginForm.targetMarginPercent}>
-                  {tripTargetMarginOptions.map((value) => {
-                    const optionValue = formatPickerInteger(value)
-                    return <option key={optionValue} value={optionValue}>{optionValue}%</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('targetMarginPercent', event.target.value)}
+                  placeholder="Es. 20"
+                  value={tripMarginForm.targetMarginPercent}
+                />
               </label>
               <label>
                 <span>Velocità media</span>
-                <select onChange={(event) => updateTripMarginForm('averageSpeedKmh', event.target.value)} value={tripMarginForm.averageSpeedKmh}>
-                  {tripAverageSpeedOptions.map((value) => {
-                    const optionValue = formatPickerInteger(value)
-                    return <option key={optionValue} value={optionValue}>{optionValue} km/h</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('averageSpeedKmh', event.target.value)}
+                  placeholder="Es. 60 km/h"
+                  value={tripMarginForm.averageSpeedKmh}
+                />
               </label>
               <label>
                 <span>Carico, scarico, attesa</span>
-                <select onChange={(event) => updateTripMarginForm('serviceHours', event.target.value)} value={tripMarginForm.serviceHours}>
-                  {tripServiceHoursOptions.map((value) => {
-                    const optionValue = formatPickerDecimal(value, 1)
-                    return <option key={optionValue} value={optionValue}>{optionValue} h</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('serviceHours', event.target.value)}
+                  placeholder="Es. 1,5 oppure 1.5"
+                  value={tripMarginForm.serviceHours}
+                />
               </label>
               <label>
                 <span>Costo ora autista</span>
-                <select onChange={(event) => updateTripMarginForm('driverHourlyCost', event.target.value)} value={tripMarginForm.driverHourlyCost}>
-                  {tripDriverHourlyCostOptions.map((value) => {
-                    const optionValue = formatPickerInteger(value)
-                    return <option key={optionValue} value={optionValue}>{optionValue} €/h</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('driverHourlyCost', event.target.value)}
+                  placeholder="Es. 22,00 o 22.00"
+                  value={tripMarginForm.driverHourlyCost}
+                />
               </label>
               <label>
                 <span>Quota costi fissi</span>
-                <select onChange={(event) => updateTripMarginForm('fixedCostShare', event.target.value)} value={tripMarginForm.fixedCostShare}>
-                  <option value="">Suggerita {formatMoneyCents(tripSuggestedFixedCostCents, defaultCurrency)}</option>
-                  {tripCostOptions.map((value) => {
-                    const optionValue = formatPickerInteger(value)
-                    return <option key={optionValue} value={optionValue}>{optionValue} euro</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('fixedCostShare', event.target.value)}
+                  placeholder={`Suggerita ${formatMoneyInput(tripSuggestedFixedCostCents)} - es. 45,00`}
+                  value={tripMarginForm.fixedCostShare}
+                />
               </label>
             </div>
 
             <div className="trip-margin-cost-grid">
               <label>
                 <span>Sub-vettore</span>
-                <select onChange={(event) => updateTripMarginForm('subcontractorCost', event.target.value)} value={tripMarginForm.subcontractorCost}>
-                  <option value="">0 euro</option>
-                  {tripCostOptions.map((value) => {
-                    const optionValue = formatPickerInteger(value)
-                    return <option key={optionValue} value={optionValue}>{optionValue} euro</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('subcontractorCost', event.target.value)}
+                  placeholder="Es. 0,00 oppure 0.00"
+                  value={tripMarginForm.subcontractorCost}
+                />
               </label>
               <label>
                 <span>Pedaggi</span>
-                <select onChange={(event) => updateTripMarginForm('tolls', event.target.value)} value={tripMarginForm.tolls}>
-                  <option value="">0 euro</option>
-                  {tripCostOptions.map((value) => {
-                    const optionValue = formatPickerInteger(value)
-                    return <option key={optionValue} value={optionValue}>{optionValue} euro</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('tolls', event.target.value)}
+                  placeholder="Es. 35,50 o 35.50"
+                  value={tripMarginForm.tolls}
+                />
               </label>
               <label>
                 <span>Extra viaggio / rischio</span>
-                <select onChange={(event) => updateTripMarginForm('extraCost', event.target.value)} value={tripMarginForm.extraCost}>
-                  <option value="">0 euro</option>
-                  {tripCostOptions.map((value) => {
-                    const optionValue = formatPickerInteger(value)
-                    return <option key={optionValue} value={optionValue}>{optionValue} euro</option>
-                  })}
-                </select>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('extraCost', event.target.value)}
+                  placeholder="Es. 20,00 o 20.00"
+                  value={tripMarginForm.extraCost}
+                />
               </label>
             </div>
 
