@@ -18664,6 +18664,18 @@ function SettingsWorkspace({
           </div>
           <SettingsIcon size={20} />
         </div>
+        <div className="settings-legal-quick-panel" aria-label="Documenti legali azienda">
+          <div>
+            <strong>Contratti e privacy</strong>
+            <span>Documenti aziendali leggibili e scaricabili.</span>
+          </div>
+          <div className="settings-legal-quick-actions">
+            <LegalReadButton documentId="contract" label="Contratto" onOpen={setOpenLegalDocument} />
+            <LegalReadButton documentId="terms" label="Termini" onOpen={setOpenLegalDocument} />
+            <LegalReadButton documentId="privacy" label="Privacy" onOpen={setOpenLegalDocument} />
+            <LegalReadButton documentId="dpa" label="DPA" onOpen={setOpenLegalDocument} />
+          </div>
+        </div>
         <CompanyLogoUploader companyName={form.name} logoUrl={companyLogoUrl} onUpload={onCompanyLogoUpload} />
         <div className="form-grid">
           <label className="wide-field">

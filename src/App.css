@@ -4705,6 +4705,45 @@ body:has(.app-shell) {
   overflow: hidden;
 }
 
+.settings-legal-quick-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 20px 16px;
+  padding: 13px 14px;
+  border: 1px solid rgba(18, 198, 223, 0.38);
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(236, 254, 255, 0.96), rgba(248, 251, 255, 0.98));
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.08);
+}
+
+.settings-legal-quick-panel > div:first-child {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.settings-legal-quick-panel strong {
+  color: #020617;
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+
+.settings-legal-quick-panel span {
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 720;
+  line-height: 1.35;
+}
+
+.settings-legal-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
 .drivers-count {
   display: grid;
   justify-items: end;
@@ -16966,6 +17005,15 @@ body:has(.app-shell) {
 }
 
 @media (max-width: 640px) {
+  .settings-legal-quick-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .settings-legal-quick-actions {
+    justify-content: flex-start;
+  }
+
   .report-export-backdrop {
     align-items: stretch;
     padding: 10px;
