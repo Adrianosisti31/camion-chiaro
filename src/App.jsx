@@ -9,6 +9,7 @@ import Bot from 'lucide-react/dist/esm/icons/bot.mjs'
 import Building2 from 'lucide-react/dist/esm/icons/building-2.mjs'
 import CalendarClock from 'lucide-react/dist/esm/icons/calendar-clock.mjs'
 import Camera from 'lucide-react/dist/esm/icons/camera.mjs'
+import Calculator from 'lucide-react/dist/esm/icons/calculator.mjs'
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2.mjs'
 import Check from 'lucide-react/dist/esm/icons/check.mjs'
 import CheckCheck from 'lucide-react/dist/esm/icons/check-check.mjs'
@@ -343,20 +344,34 @@ const billingCheckoutPlans = [
   },
 ]
 const vygoBaseMonthlyCostItems = [
-  { cents: 18000, category: 'Societa', label: 'Commercialista stimato' },
-  { cents: 3000, category: 'Cloud', label: 'Supabase' },
-  { cents: 2000, category: 'Cloud', label: 'Netlify Pro' },
-  { cents: 2400, category: 'Sviluppo', label: 'Codex / ChatGPT' },
-  { cents: 700, category: 'Operativo', label: 'Email dominio' },
-  { cents: 2500, category: 'Societa', label: 'Banca, PEC, dominio' },
-  { cents: 400, category: 'Operativo', label: 'Dominio vy-go.com' },
-  { cents: 825, category: 'Store', label: 'Apple Developer' },
+  { cents: 25000, category: 'Societa', label: 'Commercialista e adempimenti' },
+  { cents: 2300, category: 'Cloud', label: 'Supabase Pro' },
+  { cents: 1800, category: 'Cloud', label: 'Netlify Pro' },
+  { cents: 3000, category: 'Mobile', label: 'Expo / build app' },
+  { cents: 20000, category: 'Sviluppo', label: 'AI, Codex e strumenti sviluppo' },
+  { cents: 700, category: 'Operativo', label: 'Google Workspace email' },
+  { cents: 800, category: 'Operativo', label: 'PEC e firma digitale' },
+  { cents: 1500, category: 'Operativo', label: 'Fatturazione elettronica' },
+  { cents: 1500, category: 'Societa', label: 'Banca business' },
+  { cents: 200, category: 'Operativo', label: 'Dominio vy-go.com' },
+  { cents: 800, category: 'Store', label: 'Apple Developer' },
   { cents: 200, category: 'Store', label: 'Google Play' },
-  { cents: 7500, category: 'Riserva', label: 'Buffer cloud e imprevisti' },
+  { cents: 7000, category: 'Rischio', label: 'RC professionale / cyber' },
+  { cents: 4000, category: 'Cloud', label: 'Backup, log e monitoraggio' },
+  { cents: 15000, category: 'Vendite', label: 'Marketing base' },
+  { cents: 15000, category: 'Vendite', label: 'Trasferte, demo e avviamento' },
+  { cents: 4000, category: 'Legale', label: 'Privacy e aggiornamenti legali' },
+  { cents: 15000, category: 'Riserva', label: 'Buffer imprevisti' },
 ]
 const vygoBaseMonthlyCostCents = vygoBaseMonthlyCostItems.reduce((total, item) => total + item.cents, 0)
-const vygoSupportCostPerCompanyCents = 1200
-const vygoFleet10MonthlyPriceCents = 45000
+const vygoSupportCostPerCompanyCents = 2000
+const vygoStorageCostPerCompanyCents = 1200
+const vygoFleet10MonthlyPriceCents = 44900
+const vygoStripeFeeRate = 0.015
+const vygoPaymentFixedFeeCents = 25
+const vygoDefaultSetupFeeCents = 120000
+const vygoTargetOwnerNetCents = 500000
+const vygoOwnerCompanyCostCents = 900000
 const vygoEstimatedVatRate = 0.22
 const vygoEstimatedTaxReserveRate = 0.35
 const vygoEconomyScenarios = [1, 2, 5, 10]
@@ -14263,6 +14278,16 @@ function AdminWorkspace({
     billingPlan: 'starter',
     billingStatus: 'pending',
   })
+  const [adminSimulator, setAdminSimulator] = useState({
+    averageMonthlyPrice: '449',
+    clientCount: '5',
+    fixedCosts: String(Math.round(vygoBaseMonthlyCostCents / 100)),
+    setupFee: String(Math.round(vygoDefaultSetupFeeCents / 100)),
+    storagePerClient: String(Math.round(vygoStorageCostPerCompanyCents / 100)),
+    stripeRate: String(vygoStripeFeeRate * 100).replace('.', ','),
+    supportPerClient: String(Math.round(vygoSupportCostPerCompanyCents / 100)),
+    taxReserveRate: String(vygoEstimatedTaxReserveRate * 100).replace('.', ','),
+  })
   const companies = useMemo(() => overview?.companies ?? [], [overview?.companies])
   const summary = overview?.summary ?? {
     activeCompanies: 0,
@@ -14325,9 +14350,10 @@ function AdminWorkspace({
   const estimatedRevenueNetCents = Number(summary.mrrCents ?? 0)
   const estimatedVatCents = Math.max(0, Math.round(estimatedRevenueNetCents * vygoEstimatedVatRate))
   const estimatedGrossCollectedCents = estimatedRevenueNetCents + estimatedVatCents
-  const estimatedStripeCostCents = Math.round(estimatedGrossCollectedCents * 0.018) + activePayingCompanyCount * 25
+  const estimatedStripeCostCents = Math.round(estimatedGrossCollectedCents * vygoStripeFeeRate) + activePayingCompanyCount * vygoPaymentFixedFeeCents
   const estimatedSupportCostCents = activePayingCompanyCount * vygoSupportCostPerCompanyCents
-  const estimatedMonthlyCostCents = vygoBaseMonthlyCostCents + estimatedStripeCostCents + estimatedSupportCostCents
+  const estimatedStorageCostCents = activePayingCompanyCount * vygoStorageCostPerCompanyCents
+  const estimatedMonthlyCostCents = vygoBaseMonthlyCostCents + estimatedStripeCostCents + estimatedSupportCostCents + estimatedStorageCostCents
   const estimatedMonthlyMarginCents = estimatedRevenueNetCents - estimatedMonthlyCostCents
   const estimatedTaxReserveCents = Math.max(0, Math.round(estimatedMonthlyMarginCents * vygoEstimatedTaxReserveRate))
   const estimatedNetAfterTaxCents = estimatedMonthlyMarginCents - estimatedTaxReserveCents
@@ -14341,9 +14367,10 @@ function AdminWorkspace({
   const estimatedTotalTaxReserveCents = estimatedVatCents + estimatedTaxReserveCents
   const firstSalesTargetGap = Math.max(0, vygoFirstSalesTarget - activePayingCompanyCount)
   const firstSalesTargetMrrCents = vygoFirstSalesTarget * vygoFleet10MonthlyPriceCents
+  const fleet10PaymentCostCents = Math.round((vygoFleet10MonthlyPriceCents + Math.round(vygoFleet10MonthlyPriceCents * vygoEstimatedVatRate)) * vygoStripeFeeRate) + vygoPaymentFixedFeeCents
   const breakEvenFleet10Clients = Math.max(
     1,
-    Math.ceil(vygoBaseMonthlyCostCents / Math.max(1, vygoFleet10MonthlyPriceCents - vygoSupportCostPerCompanyCents - Math.round(vygoFleet10MonthlyPriceCents * 0.018) - 25)),
+    Math.ceil(vygoBaseMonthlyCostCents / Math.max(1, vygoFleet10MonthlyPriceCents - vygoSupportCostPerCompanyCents - vygoStorageCostPerCompanyCents - fleet10PaymentCostCents)),
   )
   const economyScenarios = vygoEconomyScenarios.map((clientCount) => {
     const revenueCents = clientCount * vygoFleet10MonthlyPriceCents
@@ -14351,9 +14378,10 @@ function AdminWorkspace({
     const grossCollectedCents = revenueCents + vatCents
     const costsCents =
       vygoBaseMonthlyCostCents
-      + Math.round(grossCollectedCents * 0.018)
-      + clientCount * 25
+      + Math.round(grossCollectedCents * vygoStripeFeeRate)
+      + clientCount * vygoPaymentFixedFeeCents
       + clientCount * vygoSupportCostPerCompanyCents
+      + clientCount * vygoStorageCostPerCompanyCents
     const marginCents = revenueCents - costsCents
     const taxReserveCents = Math.max(0, Math.round(marginCents * vygoEstimatedTaxReserveRate))
     return {
@@ -14367,6 +14395,50 @@ function AdminWorkspace({
       vatCents,
     }
   })
+  const simulatorClientCount = Math.max(0, Math.floor(parseDecimalInput(adminSimulator.clientCount)))
+  const simulatorAverageMonthlyPriceCents = parseMoneyToCents(adminSimulator.averageMonthlyPrice)
+  const simulatorSetupFeeCents = parseMoneyToCents(adminSimulator.setupFee)
+  const simulatorFixedCostCents = parseMoneyToCents(adminSimulator.fixedCosts)
+  const simulatorSupportPerClientCents = parseMoneyToCents(adminSimulator.supportPerClient)
+  const simulatorStoragePerClientCents = parseMoneyToCents(adminSimulator.storagePerClient)
+  const simulatorStripeRate = Math.max(0, parseDecimalInput(adminSimulator.stripeRate) / 100)
+  const simulatorTaxReserveRate = Math.max(0, parseDecimalInput(adminSimulator.taxReserveRate) / 100)
+  const simulatorRevenueNetCents = simulatorClientCount * simulatorAverageMonthlyPriceCents
+  const simulatorVatCents = Math.max(0, Math.round(simulatorRevenueNetCents * vygoEstimatedVatRate))
+  const simulatorGrossCollectedCents = simulatorRevenueNetCents + simulatorVatCents
+  const simulatorSetupRevenueCents = simulatorClientCount * simulatorSetupFeeCents
+  const simulatorPaymentCostCents = simulatorClientCount
+    ? Math.round(simulatorGrossCollectedCents * simulatorStripeRate) + simulatorClientCount * vygoPaymentFixedFeeCents
+    : 0
+  const simulatorSupportCents = simulatorClientCount * simulatorSupportPerClientCents
+  const simulatorStorageCents = simulatorClientCount * simulatorStoragePerClientCents
+  const simulatorTotalMonthlyCostsCents = simulatorFixedCostCents + simulatorPaymentCostCents + simulatorSupportCents + simulatorStorageCents
+  const simulatorMarginBeforeTaxCents = simulatorRevenueNetCents - simulatorTotalMonthlyCostsCents
+  const simulatorTaxReserveCents = Math.max(0, Math.round(simulatorMarginBeforeTaxCents * simulatorTaxReserveRate))
+  const simulatorNetCents = simulatorMarginBeforeTaxCents - simulatorTaxReserveCents
+  const simulatorFirstMonthRevenueNetCents = simulatorRevenueNetCents + simulatorSetupRevenueCents
+  const simulatorFirstMonthVatCents = Math.max(0, Math.round(simulatorFirstMonthRevenueNetCents * vygoEstimatedVatRate))
+  const simulatorFirstMonthGrossCollectedCents = simulatorFirstMonthRevenueNetCents + simulatorFirstMonthVatCents
+  const simulatorFirstMonthPaymentCostCents = simulatorClientCount
+    ? Math.round(simulatorFirstMonthGrossCollectedCents * simulatorStripeRate) + simulatorClientCount * vygoPaymentFixedFeeCents
+    : 0
+  const simulatorFirstMonthCostsCents = simulatorFixedCostCents + simulatorFirstMonthPaymentCostCents + simulatorSupportCents + simulatorStorageCents
+  const simulatorFirstMonthMarginCents = simulatorFirstMonthRevenueNetCents - simulatorFirstMonthCostsCents
+  const simulatorFirstMonthTaxReserveCents = Math.max(0, Math.round(simulatorFirstMonthMarginCents * simulatorTaxReserveRate))
+  const simulatorFirstMonthNetCents = simulatorFirstMonthMarginCents - simulatorFirstMonthTaxReserveCents
+  const simulatorPerClientPaymentCostCents = Math.round((simulatorAverageMonthlyPriceCents * (1 + vygoEstimatedVatRate)) * simulatorStripeRate) + vygoPaymentFixedFeeCents
+  const simulatorPerClientContributionCents = simulatorAverageMonthlyPriceCents - simulatorSupportPerClientCents - simulatorStoragePerClientCents - simulatorPerClientPaymentCostCents
+  const simulatorBreakEvenClients = simulatorPerClientContributionCents > 0
+    ? Math.ceil(simulatorFixedCostCents / simulatorPerClientContributionCents)
+    : null
+  const simulatorOwnerTargetClients = simulatorPerClientContributionCents > 0
+    ? Math.ceil((simulatorFixedCostCents + vygoOwnerCompanyCostCents) / simulatorPerClientContributionCents)
+    : null
+  const simulatorVerdict = simulatorNetCents > 0
+    ? `Guadagni circa ${formatMoneyCents(simulatorNetCents, 'EUR')} netti prudenziali al mese.`
+    : simulatorNetCents < 0
+      ? `Perdi circa ${formatMoneyCents(Math.abs(simulatorNetCents), 'EUR')} al mese.`
+      : 'Sei esattamente a pareggio.'
   const selectedCompany =
     filteredCompanies.find((company) => company.id === selectedCompanyId) ??
     companies.find((company) => company.id === selectedCompanyId) ??
@@ -14431,6 +14503,10 @@ function AdminWorkspace({
 
   function updateAdminForm(field, value) {
     setAdminForm((current) => ({ ...current, [field]: value }))
+  }
+
+  function updateAdminSimulator(field, value) {
+    setAdminSimulator((current) => ({ ...current, [field]: value }))
   }
 
   async function handleSaveAdminCompany(event) {
@@ -14568,6 +14644,120 @@ function AdminWorkspace({
             <small>Dopo costi, IVA e riserva tasse</small>
           </article>
         </div>
+        <div className="admin-simulator-card">
+          <div className="admin-simulator-head">
+            <span>
+              <Calculator size={18} />
+              Simulatore Vygo
+            </span>
+            <strong className={simulatorNetCents >= 0 ? 'is-positive' : 'is-negative'}>
+              {simulatorNetCents >= 0 ? 'Utile mensile' : 'Perdita mensile'}
+            </strong>
+          </div>
+          <div className="admin-simulator-grid">
+            <label>
+              <span>Clienti paganti</span>
+              <input
+                inputMode="numeric"
+                min="0"
+                onChange={(event) => updateAdminSimulator('clientCount', event.target.value)}
+                type="number"
+                value={adminSimulator.clientCount}
+              />
+            </label>
+            <label>
+              <span>Prezzo medio mensile</span>
+              <input
+                inputMode="decimal"
+                onChange={(event) => updateAdminSimulator('averageMonthlyPrice', event.target.value)}
+                value={adminSimulator.averageMonthlyPrice}
+              />
+            </label>
+            <label>
+              <span>Setup medio una tantum</span>
+              <input
+                inputMode="decimal"
+                onChange={(event) => updateAdminSimulator('setupFee', event.target.value)}
+                value={adminSimulator.setupFee}
+              />
+            </label>
+            <label>
+              <span>Costi fissi mese</span>
+              <input
+                inputMode="decimal"
+                onChange={(event) => updateAdminSimulator('fixedCosts', event.target.value)}
+                value={adminSimulator.fixedCosts}
+              />
+            </label>
+            <label>
+              <span>Supporto per cliente</span>
+              <input
+                inputMode="decimal"
+                onChange={(event) => updateAdminSimulator('supportPerClient', event.target.value)}
+                value={adminSimulator.supportPerClient}
+              />
+            </label>
+            <label>
+              <span>Storage/traffico cliente</span>
+              <input
+                inputMode="decimal"
+                onChange={(event) => updateAdminSimulator('storagePerClient', event.target.value)}
+                value={adminSimulator.storagePerClient}
+              />
+            </label>
+            <label>
+              <span>Commissioni pagamenti %</span>
+              <input
+                inputMode="decimal"
+                onChange={(event) => updateAdminSimulator('stripeRate', event.target.value)}
+                value={adminSimulator.stripeRate}
+              />
+            </label>
+            <label>
+              <span>Riserva tasse %</span>
+              <input
+                inputMode="decimal"
+                onChange={(event) => updateAdminSimulator('taxReserveRate', event.target.value)}
+                value={adminSimulator.taxReserveRate}
+              />
+            </label>
+          </div>
+          <div className="admin-simulator-results">
+            <article>
+              <span>Ricavi mese</span>
+              <strong>{formatMoneyCents(simulatorRevenueNetCents, 'EUR')}</strong>
+              <small>{formatMoneyCents(simulatorVatCents, 'EUR')} IVA da accantonare</small>
+            </article>
+            <article>
+              <span>Costi mese</span>
+              <strong>{formatMoneyCents(simulatorTotalMonthlyCostsCents, 'EUR')}</strong>
+              <small>Fissi, supporto, storage e pagamenti</small>
+            </article>
+            <article className={simulatorNetCents >= 0 ? 'is-positive' : 'is-negative'}>
+              <span>Risultato netto prudente</span>
+              <strong>{formatMoneyCents(simulatorNetCents, 'EUR')}</strong>
+              <small>{formatMoneyCents(simulatorTaxReserveCents, 'EUR')} riserva tasse</small>
+            </article>
+            <article className={simulatorFirstMonthNetCents >= 0 ? 'is-positive' : 'is-negative'}>
+              <span>Primo mese con setup</span>
+              <strong>{formatMoneyCents(simulatorFirstMonthNetCents, 'EUR')}</strong>
+              <small>{formatMoneyCents(simulatorSetupRevenueCents, 'EUR')} setup imponibile</small>
+            </article>
+            <article>
+              <span>Pareggio</span>
+              <strong>{simulatorBreakEvenClients ?? 'N/D'}</strong>
+              <small>clienti circa con questi dati</small>
+            </article>
+            <article>
+              <span>Per {formatCompactMoneyCents(vygoTargetOwnerNetCents, 'EUR')} netti tuoi</span>
+              <strong>{simulatorOwnerTargetClients ?? 'N/D'}</strong>
+              <small>clienti circa, stima prudente</small>
+            </article>
+          </div>
+          <p className={simulatorNetCents >= 0 ? 'admin-simulator-verdict is-positive' : 'admin-simulator-verdict is-negative'}>
+            {simulatorVerdict}
+          </p>
+        </div>
         <details className="admin-economy-details">
           <summary>Vedi dettagli dei conti</summary>
           <div className="admin-economy-grid">
@@ -14589,6 +14779,11 @@ function AdminWorkspace({
                 <small>Assistenza</small>
                 <b>Supporto clienti stimato</b>
                 <em>{formatMoneyCents(estimatedSupportCostCents, 'EUR')}</em>
+              </span>
+              <span>
+                <small>Storage</small>
+                <b>Traffico e spazio clienti</b>
+                <em>{formatMoneyCents(estimatedStorageCostCents, 'EUR')}</em>
               </span>
               <span>
                 <small>Obiettivo</small>
