@@ -7261,13 +7261,50 @@ body:has(.app-shell) {
   padding: 0 10px;
 }
 
+.trip-route-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(186, 230, 253, 0.8);
+  border-radius: 10px;
+  background: rgba(240, 249, 255, 0.72);
+  padding: 8px;
+}
+
+.trip-route-toggle button {
+  min-height: 34px;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #075985;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 880;
+  padding: 0 12px;
+}
+
+.trip-route-toggle button.is-active {
+  border-color: rgba(19, 197, 223, 0.75);
+  background: #0f172a;
+  color: #e0faff;
+}
+
+.trip-route-toggle span {
+  margin-left: auto;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
 .trip-margin-primary-field input {
   border-color: rgba(20, 184, 166, 0.7);
   background: #f0fdfa;
 }
 
 .trip-margin-results {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
 }
 
 .trip-margin-results article {

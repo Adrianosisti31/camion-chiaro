@@ -17400,6 +17400,8 @@ function formatLiters(value = 0) {
   return `${new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 }).format(Number(value) || 0)} L`
 }
 
+const TRIP_DEFAULT_TRUCK_SPEED_KMH = 80
+
 function parseFuelDecimalValue(value = 0) {
   const parsed = Number.parseFloat(String(value ?? '').replace(/\s/g, '').replace(',', '.'))
   return Number.isFinite(parsed) ? parsed : 0
@@ -17659,13 +17661,13 @@ function ManagementControlWorkspace({
     vehicleCount: '',
   })
   const [tripMarginForm, setTripMarginForm] = useState({
-    averageSpeedKmh: '60',
     driverHourlyCost: '22',
     extraCost: '',
     fixedCostShare: '',
     fuelPrice: '',
     km: '',
     kmPerLiter: '',
+    routeMode: 'outbound',
     salePrice: '',
     serviceHours: '1',
     subcontractorCost: '',
@@ -17760,13 +17762,20 @@ function ManagementControlWorkspace({
     ? Math.round(pricedFuelRows.reduce((total, movement) => total + Number(movement.totalCostCents ?? 0), 0) / pricedFuelLiters)
     : 170
   const tripKm = Math.max(0, parseDecimalInput(tripMarginForm.km))
+  const tripRouteMode = tripMarginForm.routeMode || 'outbound'
+  const tripRouteMultiplier = tripRouteMode === 'roundTrip' ? 2 : 1
+  const tripRouteLabel = tripRouteMode === 'roundTrip'
+    ? 'andata e ritorno'
+    : tripRouteMode === 'returnOnly'
+      ? 'solo ritorno'
+      : 'solo andata'
+  const tripCalculatedKm = tripKm * tripRouteMultiplier
   const tripKmPerLiter = Math.max(0, parseDecimalInput(tripMarginForm.kmPerLiter) || data.averageKmPerLiter || 3.2)
   const tripFuelPriceCents = parseMoneyToCents(tripMarginForm.fuelPrice) || averageFuelPriceCentsPerLiter
-  const tripFuelLiters = tripKm && tripKmPerLiter ? tripKm / tripKmPerLiter : 0
+  const tripFuelLiters = tripCalculatedKm && tripKmPerLiter ? tripCalculatedKm / tripKmPerLiter : 0
   const tripFuelCostCents = Math.round(tripFuelLiters * tripFuelPriceCents)
-  const tripAverageSpeedKmh = Math.max(1, parseDecimalInput(tripMarginForm.averageSpeedKmh) || 60)
   const tripServiceHours = Math.max(0, parseDecimalInput(tripMarginForm.serviceHours))
-  const tripDrivingHours = tripKm ? tripKm / tripAverageSpeedKmh : 0
+  const tripDrivingHours = tripCalculatedKm ? tripCalculatedKm / TRIP_DEFAULT_TRUCK_SPEED_KMH : 0
   const tripDriverHours = tripDrivingHours + tripServiceHours
   const tripDriverHoursLabel = tripDriverHours.toFixed(1).replace('.', ',')
   const tripDriverHourlyCostCents = parseMoneyToCents(tripMarginForm.driverHourlyCost) || 2200
@@ -17800,9 +17809,9 @@ function ManagementControlWorkspace({
     ? Math.ceil(tripTotalCostCents / Math.max(0.01, 1 - tripTargetMarginRate))
     : tripTotalCostCents
   const tripUnderTargetCents = Math.max(0, tripMinimumSalePriceCents - tripSalePriceCents)
-  const tripCostPerKmCents = tripKm ? Math.round(tripTotalCostCents / tripKm) : 0
-  const tripSalePerKmCents = tripKm ? Math.round(tripSalePriceCents / tripKm) : 0
-  const tripMarginPerKmCents = tripKm ? Math.round(tripMarginCents / tripKm) : 0
+  const tripCostPerKmCents = tripCalculatedKm ? Math.round(tripTotalCostCents / tripCalculatedKm) : 0
+  const tripSalePerKmCents = tripCalculatedKm ? Math.round(tripSalePriceCents / tripCalculatedKm) : 0
+  const tripMarginPerKmCents = tripCalculatedKm ? Math.round(tripMarginCents / tripCalculatedKm) : 0
   const tripVerdictTone = !tripSalePriceCents ? 'warning' : tripMarginCents < 0 || tripUnderTargetCents ? 'danger' : 'success'
   const tripVerdict = !tripSalePriceCents
     ? 'Inserisci il prezzo venduto per capire se il viaggio regge.'
@@ -17861,13 +17870,13 @@ function ManagementControlWorkspace({
 
   function resetTripMarginForm() {
     setTripMarginForm({
-      averageSpeedKmh: '60',
       driverHourlyCost: '22',
       extraCost: '',
       fixedCostShare: '',
       fuelPrice: '',
       km: '',
       kmPerLiter: '',
+      routeMode: 'outbound',
       salePrice: '',
       serviceHours: '1',
       subcontractorCost: '',
@@ -18146,7 +18155,7 @@ function ManagementControlWorkspace({
               <div>
                 <p className="overline">Margini e viaggi</p>
                 <h3>Calcolatore prezzo minimo viaggio</h3>
-                <span>Inserisci prezzo venduto e costi del servizio. Puoi usare virgola o punto negli importi. Vygo stima le ore autista dai km e calcola costo reale, margine e prezzo minimo consigliato.</span>
+                <span>Inserisci prezzo venduto e costi del servizio. Puoi usare virgola o punto negli importi. Vygo stima le ore autista dai km su base camion e aggiunge carico, scarico e attese.</span>
               </div>
               <button className="secondary-button compact-button" onClick={resetTripMarginForm} type="button">
                 Pulisci viaggio
@@ -18164,7 +18173,7 @@ function ManagementControlWorkspace({
                 />
               </label>
               <label>
-                <span>Km viaggio</span>
+                <span>Km tratta</span>
                 <input
                   inputMode="decimal"
                   onChange={(event) => updateTripMarginForm('km', event.target.value)}
@@ -18200,15 +18209,6 @@ function ManagementControlWorkspace({
                 />
               </label>
               <label>
-                <span>Velocità media</span>
-                <input
-                  inputMode="decimal"
-                  onChange={(event) => updateTripMarginForm('averageSpeedKmh', event.target.value)}
-                  placeholder="Es. 60 km/h"
-                  value={tripMarginForm.averageSpeedKmh}
-                />
-              </label>
-              <label>
                 <span>Carico, scarico, attesa</span>
                 <input
                   inputMode="decimal"
@@ -18235,6 +18235,24 @@ function ManagementControlWorkspace({
                   value={tripMarginForm.fixedCostShare}
                 />
               </label>
+            </div>
+
+            <div className="trip-route-toggle" role="group" aria-label="Tipo tratta">
+              {[
+                { label: 'Solo andata', value: 'outbound' },
+                { label: 'Solo ritorno', value: 'returnOnly' },
+                { label: 'Andata e ritorno', value: 'roundTrip' },
+              ].map((option) => (
+                <button
+                  className={tripRouteMode === option.value ? 'is-active' : ''}
+                  key={option.value}
+                  onClick={() => updateTripMarginForm('routeMode', option.value)}
+                  type="button"
+                >
+                  {option.label}
+                </button>
+              ))}
+              <span>{tripCalculatedKm ? `${Math.round(tripCalculatedKm).toLocaleString('it-IT')} km calcolati` : 'Inserisci i km della tratta'}</span>
             </div>
 
             <div className="trip-margin-cost-grid">
@@ -18271,7 +18289,12 @@ function ManagementControlWorkspace({
               <article>
                 <span>Costo reale stimato</span>
                 <strong>{formatMoneyCents(tripTotalCostCents, defaultCurrency)}</strong>
-                <small>{formatLiters(tripFuelLiters)} gasolio · {tripDriverHoursLabel} h autista</small>
+                <small>{tripRouteLabel} · {formatLiters(tripFuelLiters)} gasolio</small>
+              </article>
+              <article>
+                <span>Ore autista stimate</span>
+                <strong>{tripDriverHoursLabel} h</strong>
+                <small>{tripCalculatedKm ? `${Math.round(tripCalculatedKm).toLocaleString('it-IT')} km a 80 km/h + attese` : 'Inserisci km e tempi operativi'}</small>
               </article>
               <article className={tripMarginCents >= 0 ? 'is-positive' : 'is-negative'}>
                 <span>Margine viaggio</span>
@@ -18302,7 +18325,7 @@ function ManagementControlWorkspace({
 
             <div className={`trip-margin-verdict tone-${tripVerdictTone}`}>
               <strong>{tripVerdict}</strong>
-              <span>Metodo: prezzo venduto meno gasolio, ore stimate, pedaggi, sub-vettore, quota fissi e rischio.</span>
+              <span>Metodo: prezzo venduto meno gasolio, ore stimate a 80 km/h, pedaggi, sub-vettore, quota fissi e rischio.</span>
             </div>
 
             <div className="trip-margin-breakdown">
