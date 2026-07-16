@@ -5511,11 +5511,12 @@ function getInitialActiveView() {
 }
 
 function getInitialRecordsTab() {
-  if (typeof window === 'undefined') return 'drivers'
+  if (typeof window === 'undefined') return 'overview'
 
   const viewFromUrl = new URLSearchParams(window.location.search).get('view')
   if (viewFromUrl === 'documents') return 'documents'
-  return viewFromUrl === 'fleet' ? 'fleet' : 'drivers'
+  if (viewFromUrl === 'drivers') return 'drivers'
+  return viewFromUrl === 'fleet' ? 'fleet' : 'overview'
 }
 
 function getFleetTypeLabel(value, t) {
@@ -11575,6 +11576,8 @@ function App() {
             documentRecords={documentRecords}
             driverRecords={driverRecords}
             documentsSyncStatus={documentsSyncStatus}
+            fuelSupplierRecords={fuelSupplierRecords}
+            fuelTankRecords={fuelTankRecords}
             faultReportRecords={visibleFaultReportRecords}
             onAddAsset={addCompanyAssetRecord}
             onAddDriver={addDriverRecord}
@@ -11584,6 +11587,7 @@ function App() {
             onArchiveDriver={archiveDriverRecord}
             onBackHome={openDashboardHome}
             onDriverDocumentUpload={uploadDriverDocumentFile}
+            onOpenManagementEntries={() => navigateCompanyView('managementEntries')}
             onDriverProfileImageUpload={uploadDriverProfileImage}
             onOpenDriverDocument={openDriverDocumentFile}
             onRemoveDocument={removeDriverDocumentRecord}
@@ -11601,6 +11605,8 @@ function App() {
             peopleSyncStatus={peopleSyncStatus}
             personRecords={personRecords}
             t={t}
+            transportCustomerRecords={transportCustomerRecords}
+            tripQuoteRecords={tripQuoteRecords}
             vehicleCheckRecords={vehicleCheckRecords}
             vehicleRecords={vehicleRecords}
           />
@@ -20610,6 +20616,8 @@ function RecordsWorkspace({
   documentsSyncStatus,
   driversSyncStatus,
   fleetSyncStatus,
+  fuelSupplierRecords = [],
+  fuelTankRecords = [],
   faultReportRecords = [],
   onAddDriver,
   onAddDeadline,
@@ -20622,6 +20630,7 @@ function RecordsWorkspace({
   onBackHome,
   onDriverDocumentUpload,
   onDriverProfileImageUpload,
+  onOpenManagementEntries,
   onOpenDriverDocument,
   onRemoveDocument,
   onRemoveDocumentFile,
@@ -20634,6 +20643,8 @@ function RecordsWorkspace({
   peopleSyncStatus,
   personRecords = [],
   t,
+  transportCustomerRecords = [],
+  tripQuoteRecords = [],
   vehicleCheckRecords = [],
   vehicleRecords,
 }) {
@@ -20641,11 +20652,29 @@ function RecordsWorkspace({
   const activeVehicles = vehicleRecords.filter((vehicle) => vehicle.status !== 'Archiviato')
   const activePeople = personRecords.filter((person) => !['archived', 'Archiviato'].includes(person.status))
   const staffPeople = activePeople.filter((person) => person.department !== 'drivers')
+  const activeAssets = assetRecords.filter((asset) => !['archived', 'Archiviato'].includes(asset.status))
+  const activeCustomers = transportCustomerRecords.filter((customer) => !['archived', 'Archiviato'].includes(customer.status))
+  const activeSuppliers = fuelSupplierRecords.filter((supplier) => !['archived', 'Archiviato'].includes(supplier.status))
+  const activeTanks = fuelTankRecords.filter((tank) => !['archived', 'Archiviato'].includes(tank.status))
   const archivedDrivers = driverRecords.filter((driver) => driver.status === 'Archiviato')
   const archivedVehicles = vehicleRecords.filter((vehicle) => vehicle.status === 'Archiviato')
   const archivedFaults = faultReportRecords.filter(isFaultArchived)
   const archivedChecks = vehicleCheckRecords.filter((check) => isVehicleCheckArchived(check, acknowledgedCheckIds))
   const tabs = [
+    {
+      count: activeCustomers.length + activeDrivers.length + staffPeople.length + activeVehicles.length + activeAssets.length,
+      icon: LayoutDashboard,
+      id: 'overview',
+      label: 'Panoramica',
+      text: 'Tutte le anagrafiche aziendali',
+    },
+    {
+      count: activeCustomers.length,
+      icon: Building2,
+      id: 'customers',
+      label: 'Clienti',
+      text: 'Clienti trasporto e preventivi',
+    },
     {
       count: staffPeople.length,
       icon: Building2,
@@ -20735,6 +20764,25 @@ function RecordsWorkspace({
           personRecords={personRecords}
           vehicleRecords={vehicleRecords}
         />
+      ) : activeTab === 'overview' ? (
+        <RecordsOverviewWorkspace
+          assetRecords={activeAssets}
+          documentRecords={documentRecords}
+          driverRecords={activeDrivers}
+          fuelSupplierRecords={activeSuppliers}
+          fuelTankRecords={activeTanks}
+          onOpenAdd={onOpenManagementEntries}
+          onOpenTab={onTabChange}
+          personRecords={staffPeople}
+          transportCustomerRecords={activeCustomers}
+          vehicleRecords={activeVehicles}
+        />
+      ) : activeTab === 'customers' ? (
+        <TransportCustomersWorkspace
+          onOpenAdd={onOpenManagementEntries}
+          transportCustomerRecords={activeCustomers}
+          tripQuoteRecords={tripQuoteRecords}
+        />
       ) : activeTab === 'people' ? (
         <PeopleWorkspace
           assetRecords={assetRecords}
@@ -20795,6 +20843,284 @@ function RecordsWorkspace({
         />
       )}
     </section>
+  )
+}
+
+function RecordsOverviewWorkspace({
+  assetRecords = [],
+  documentRecords = [],
+  driverRecords = [],
+  fuelSupplierRecords = [],
+  fuelTankRecords = [],
+  onOpenAdd,
+  onOpenTab,
+  personRecords = [],
+  transportCustomerRecords = [],
+  vehicleRecords = [],
+}) {
+  const registryCards = [
+    { action: () => onOpenTab?.('customers'), icon: Building2, label: 'Clienti', text: 'Aziende servite, referenti e dati commerciali', value: transportCustomerRecords.length },
+    { action: () => onOpenTab?.('drivers'), icon: Users, label: 'Autisti', text: 'Accessi app, telefoni, ruoli e abilitazioni check', value: driverRecords.length },
+    { action: () => onOpenTab?.('people'), icon: UserRound, label: 'Persone interne', text: 'Ufficio, magazzino, direzione e reparti', value: personRecords.length },
+    { action: () => onOpenTab?.('fleet'), icon: Truck, label: 'Flotta', text: 'Furgoni, motrici, trattori e semirimorchi', value: vehicleRecords.length },
+    { action: () => onOpenTab?.('people'), icon: Wrench, label: 'Attrezzature', text: 'Muletti, strumenti e mezzi di magazzino', value: assetRecords.length },
+    { action: () => onOpenTab?.('documents'), icon: FileText, label: 'Documenti', text: 'File, patenti, revisioni, assicurazioni e scadenze', value: documentRecords.length },
+    { action: onOpenAdd, icon: Fuel, label: 'Gasolio', text: 'Fornitori e cisterne registrati', value: fuelSupplierRecords.length + fuelTankRecords.length },
+  ]
+
+  return (
+    <section className="records-overview-workspace" aria-label="Panoramica anagrafiche">
+      <div className="panel records-overview-hero">
+        <div>
+          <p className="overline">Anagrafiche aziendali</p>
+          <h2>Tutto quello che l azienda ha registrato</h2>
+          <span>Clienti, persone, mezzi, documenti, fornitori e cisterne in un unico indice. Apri una scheda per vedere o aggiornare i dettagli.</span>
+        </div>
+        <button className="primary-button compact-button" onClick={onOpenAdd} type="button">
+          <Plus size={16} /> Aggiungi dato
+        </button>
+      </div>
+
+      <div className="records-overview-kpi-grid">
+        {registryCards.map((card) => (
+          <button className="records-overview-kpi" key={card.label} onClick={card.action} type="button">
+            <card.icon size={18} />
+            <span>
+              <strong>{card.value}</strong>
+              <small>{card.label}</small>
+            </span>
+            <em>{card.text}</em>
+          </button>
+        ))}
+      </div>
+
+      <div className="records-overview-section-grid">
+        <RecordsOverviewSection
+          actionLabel="Apri clienti"
+          emptyText="Nessun cliente registrato."
+          onAction={() => onOpenTab?.('customers')}
+          title="Clienti trasporto"
+        >
+          {transportCustomerRecords.slice(0, 8).map((customer) => (
+            <RegistryListRow
+              key={customer.id}
+              meta={[customer.contactName, customer.phone, customer.vatNumber ? `P.IVA ${customer.vatNumber}` : ''].filter(Boolean).join(' · ') || 'Referente non indicato'}
+              status={customer.status === 'active' ? 'Attivo' : customer.status}
+              title={customer.name}
+            />
+          ))}
+        </RecordsOverviewSection>
+
+        <RecordsOverviewSection
+          actionLabel="Apri autisti"
+          emptyText="Nessun autista registrato."
+          onAction={() => onOpenTab?.('drivers')}
+          title="Autisti"
+        >
+          {driverRecords.slice(0, 8).map((driver) => (
+            <RegistryListRow
+              key={driver.id}
+              meta={[driver.username, driver.phone, driver.depot].filter(Boolean).join(' · ') || 'Accesso app'}
+              status={driver.canSubmitChecks === false ? 'Check disattivo' : 'Check attivo'}
+              title={driver.name}
+            />
+          ))}
+        </RecordsOverviewSection>
+
+        <RecordsOverviewSection
+          actionLabel="Apri persone"
+          emptyText="Nessuna persona ufficio o magazzino registrata."
+          onAction={() => onOpenTab?.('people')}
+          title="Ufficio e magazzino"
+        >
+          {personRecords.slice(0, 8).map((person) => (
+            <RegistryListRow
+              key={person.id}
+              meta={[getWorkforceDepartmentLabel(person.department), person.jobTitle, person.phone].filter(Boolean).join(' · ') || 'Persona interna'}
+              status={person.status === 'active' ? 'Attivo' : person.status}
+              title={person.name}
+            />
+          ))}
+        </RecordsOverviewSection>
+
+        <RecordsOverviewSection
+          actionLabel="Apri flotta"
+          emptyText="Nessun mezzo in flotta."
+          onAction={() => onOpenTab?.('fleet')}
+          title="Flotta"
+        >
+          {vehicleRecords.slice(0, 8).map((vehicle) => (
+            <RegistryListRow
+              key={vehicle.id}
+              meta={[getFleetTypeLabel(vehicle.fleetType), vehicle.model, vehicle.km ? `${Number(vehicle.km).toLocaleString('it-IT')} km` : ''].filter(Boolean).join(' · ') || 'Mezzo'}
+              status={vehicle.status}
+              title={vehicle.plate}
+            />
+          ))}
+        </RecordsOverviewSection>
+
+        <RecordsOverviewSection
+          actionLabel="Apri persone"
+          emptyText="Nessuna attrezzatura registrata."
+          onAction={() => onOpenTab?.('people')}
+          title="Attrezzature e strumenti"
+        >
+          {assetRecords.slice(0, 8).map((asset) => (
+            <RegistryListRow
+              key={asset.id}
+              meta={[asset.assetType, asset.model, asset.location].filter(Boolean).join(' · ') || 'Attrezzatura'}
+              status={asset.status === 'active' ? 'Attivo' : asset.status}
+              title={asset.code || asset.serialNumber || 'Attrezzatura'}
+            />
+          ))}
+        </RecordsOverviewSection>
+
+        <RecordsOverviewSection
+          actionLabel="Aggiungi gestione"
+          emptyText="Nessun fornitore o cisterna gasolio registrata."
+          onAction={onOpenAdd}
+          title="Fornitori e cisterne"
+        >
+          {[
+            ...fuelSupplierRecords.slice(0, 4).map((supplier) => ({
+              id: `supplier-${supplier.id}`,
+              meta: [supplier.contactName, supplier.phone, supplier.vatNumber ? `P.IVA ${supplier.vatNumber}` : ''].filter(Boolean).join(' · ') || 'Fornitore gasolio',
+              status: 'Fornitore',
+              title: supplier.name,
+            })),
+            ...fuelTankRecords.slice(0, 4).map((tank) => ({
+              id: `tank-${tank.id}`,
+              meta: [tank.location, `${formatLiters(tank.currentLiters)} disponibili`, tank.capacityLiters ? `capienza ${formatLiters(tank.capacityLiters)}` : ''].filter(Boolean).join(' · '),
+              status: 'Cisterna',
+              title: tank.name,
+            })),
+          ].map((row) => (
+            <RegistryListRow key={row.id} meta={row.meta} status={row.status} title={row.title} />
+          ))}
+        </RecordsOverviewSection>
+      </div>
+    </section>
+  )
+}
+
+function TransportCustomersWorkspace({ onOpenAdd, transportCustomerRecords = [], tripQuoteRecords = [] }) {
+  const activeCustomers = transportCustomerRecords.filter((customer) => customer.status !== 'archived')
+  const customerRows = activeCustomers.map((customer) => {
+    const customerTrips = tripQuoteRecords.filter((trip) => trip.customerId === customer.id || (!trip.customerId && trip.customerName === customer.name))
+    const revenueCents = customerTrips.reduce((total, trip) => total + Number(trip.totalSalePriceCents ?? 0), 0)
+    const marginCents = customerTrips.reduce((total, trip) => total + Number(trip.marginCents ?? 0), 0)
+    const lastTrip = customerTrips.slice().sort((first, second) => new Date(second.occurredAt || second.createdAt) - new Date(first.occurredAt || first.createdAt))[0]
+
+    return {
+      ...customer,
+      lastTripAt: lastTrip?.occurredAt || lastTrip?.createdAt || '',
+      marginCents,
+      revenueCents,
+      tripCount: customerTrips.length,
+    }
+  }).sort((first, second) => first.name.localeCompare(second.name, 'it'))
+  const totalRevenueCents = customerRows.reduce((total, row) => total + row.revenueCents, 0)
+  const totalMarginCents = customerRows.reduce((total, row) => total + row.marginCents, 0)
+
+  return (
+    <section className="transport-customers-workspace" aria-label="Anagrafica clienti trasporto">
+      <div className="panel records-list-panel">
+        <div className="panel-header">
+          <div>
+            <p className="overline">Clienti</p>
+            <h2>Anagrafica clienti trasporto</h2>
+          </div>
+          <button className="primary-button compact-button" onClick={onOpenAdd} type="button">
+            <Plus size={16} /> Nuovo cliente
+          </button>
+        </div>
+        <div className="records-list-summary">
+          <div>
+            <strong>{customerRows.length}</strong>
+            <span>clienti attivi</span>
+          </div>
+          <div>
+            <strong>{tripQuoteRecords.length}</strong>
+            <span>viaggi/preventivi</span>
+          </div>
+          <div>
+            <strong>{formatMoneyCents(totalRevenueCents, 'EUR')}</strong>
+            <span>venduto salvato</span>
+          </div>
+          <div className={totalMarginCents >= 0 ? 'is-positive' : 'is-negative'}>
+            <strong>{formatMoneyCents(totalMarginCents, 'EUR')}</strong>
+            <span>margine salvato</span>
+          </div>
+        </div>
+        <div className="records-master-list">
+          {customerRows.map((customer) => (
+            <article className="records-master-row" key={customer.id}>
+              <div>
+                <strong>{customer.name}</strong>
+                <span>{[customer.contactName, customer.phone, customer.email].filter(Boolean).join(' · ') || 'Referente non indicato'}</span>
+              </div>
+              <div>
+                <strong>{customer.vatNumber || 'P.IVA non indicata'}</strong>
+                <span>{customer.address || 'Indirizzo non indicato'}</span>
+              </div>
+              <div>
+                <strong>{customer.tripCount}</strong>
+                <span>viaggi/preventivi</span>
+              </div>
+              <div>
+                <strong>{formatMoneyCents(customer.revenueCents, 'EUR')}</strong>
+                <span>{customer.lastTripAt ? `ultimo ${formatDate(customer.lastTripAt)}` : 'nessun viaggio'}</span>
+              </div>
+              <span className={customer.marginCents >= 0 ? 'status-pill tone-success' : 'status-pill tone-danger'}>
+                {formatMoneyCents(customer.marginCents, 'EUR')}
+              </span>
+            </article>
+          ))}
+          {!customerRows.length && (
+            <div className="records-empty-state">
+              <Building2 size={22} />
+              <strong>Nessun cliente ancora registrato</strong>
+              <span>Apri Aggiungi e crea il primo cliente: poi potrai collegare preventivi e viaggi al suo storico.</span>
+              <button className="primary-button compact-button" onClick={onOpenAdd} type="button">
+                <Plus size={16} /> Crea cliente
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function RecordsOverviewSection({ actionLabel, children, emptyText, onAction, title }) {
+  const hasContent = Boolean(Array.isArray(children) ? children.length : children)
+
+  return (
+    <section className="panel records-overview-section">
+      <div className="records-overview-section-head">
+        <strong>{title}</strong>
+        {onAction && (
+          <button className="small-button" onClick={onAction} type="button">
+            {actionLabel}
+          </button>
+        )}
+      </div>
+      <div className="records-overview-list">
+        {hasContent ? children : <p className="archive-note">{emptyText}</p>}
+      </div>
+    </section>
+  )
+}
+
+function RegistryListRow({ meta, status, title }) {
+  return (
+    <article className="registry-list-row">
+      <div>
+        <strong>{title}</strong>
+        <span>{meta}</span>
+      </div>
+      {status && <b>{status}</b>}
+    </article>
   )
 }
 
