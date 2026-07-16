@@ -1,6 +1,6 @@
 # Accordo Pilota Vygo
 
-BOZZA PER TEST GRATUITO O AGEVOLATO.
+Accordo per test gratuito o agevolato della piattaforma Vygo presso una azienda pilota.
 
 ## 1. Finalita
 
@@ -93,3 +93,20 @@ Fornitore:
 Data:
 
 Firma:
+
+## 11. Feedback e miglioramenti
+
+Durante il pilota il Cliente puo inviare feedback, segnalazioni, richieste e suggerimenti.
+
+Vygo puo usare tali feedback per correggere bug, migliorare funzioni, creare nuove schermate, preparare materiale commerciale e rendere il prodotto piu adatto al mercato, senza obbligo di compenso ulteriore salvo accordo scritto diverso.
+
+## 12. Riservatezza rafforzata
+
+Il Cliente pilota si impegna a non condividere con concorrenti o terzi non autorizzati:
+
+- prezzi e condizioni;
+- schermate interne;
+- roadmap;
+- logiche del centro costi;
+- moduli gasolio, tariffe o controllo gestione;
+- materiale tecnico non pubblico.

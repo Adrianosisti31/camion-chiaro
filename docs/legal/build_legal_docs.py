@@ -33,6 +33,8 @@ SOURCE_FILES = [
     "04-ordine-commerciale-vygo.md",
     "05-accordo-pilota-vygo.md",
     "06-checklist-legale-vygo.md",
+    "07-informativa-privacy-vygo.md",
+    "08-procedura-attivazione-online-vygo.md",
 ]
 
 
@@ -97,16 +99,24 @@ def add_page_number(paragraph) -> None:
     paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     run = paragraph.add_run("Pagina ")
     set_run_font(run, size=8.5, color=CHARCOAL)
+    field_run = paragraph.add_run()
+    set_run_font(field_run, size=8.5, color=CHARCOAL)
     fld_begin = OxmlElement("w:fldChar")
     fld_begin.set(qn("w:fldCharType"), "begin")
     instr = OxmlElement("w:instrText")
     instr.set(qn("xml:space"), "preserve")
     instr.text = "PAGE"
+    fld_separate = OxmlElement("w:fldChar")
+    fld_separate.set(qn("w:fldCharType"), "separate")
+    fallback = OxmlElement("w:t")
+    fallback.text = "1"
     fld_end = OxmlElement("w:fldChar")
     fld_end.set(qn("w:fldCharType"), "end")
-    paragraph._p.append(fld_begin)
-    paragraph._p.append(instr)
-    paragraph._p.append(fld_end)
+    field_run._r.append(fld_begin)
+    field_run._r.append(instr)
+    field_run._r.append(fld_separate)
+    field_run._r.append(fallback)
+    field_run._r.append(fld_end)
 
 
 def configure_styles(doc: Document) -> None:
@@ -169,7 +179,7 @@ def configure_page(doc: Document, title: str) -> None:
 
     footer = section.footer
     fp = footer.paragraphs[0]
-    left = fp.add_run("Vygo - documento riservato - bozza da validare legalmente")
+    left = fp.add_run("Vygo - documento contrattuale riservato")
     set_run_font(left, size=8.2, color=CHARCOAL)
     fp.add_run("\t")
     add_page_number(fp)
@@ -197,10 +207,10 @@ def add_title_block(doc: Document, title: str, subtitle: str) -> None:
     meta = doc.add_table(rows=1, cols=4)
     meta.alignment = 1
     labels = [
-        ("VERSIONE", "Bozza operativa"),
-        ("USO", "Revisione legale"),
+        ("VERSIONE", "Operativa"),
+        ("USO", "Clienti B2B"),
         ("DATA", date.today().strftime("%d/%m/%Y")),
-        ("STATO", "Non definitiva"),
+        ("STATO", "Da completare"),
     ]
     for cell, (label, value) in zip(meta.rows[0].cells, labels):
         set_cell_shading(cell, LIGHT_CYAN)
@@ -356,7 +366,7 @@ def build_doc(source: Path) -> Path:
     add_title_block(doc, title, "Pacchetto contrattuale Vygo")
     add_callout(
         doc,
-        "Documento preparatorio: usare per revisione con avvocato, consulente privacy o cliente pilota. Non usare come parere legale definitivo.",
+        "Documento operativo Vygo: completare con dati societari, piano scelto, durata e condizioni economiche applicabili.",
     )
     render_blocks(doc, blocks)
     if any(kind == "h2" and re.sub(r"^\d+\.\s*", "", text.lower().strip()) in {"firma", "firme"} for kind, text in blocks):
@@ -374,7 +384,7 @@ def build_index(generated: list[Path]) -> Path:
     add_title_block(doc, "Pacchetto legale Vygo", "Documenti per pilota, clienti paganti e revisione professionale")
     add_callout(
         doc,
-        "Questo pacchetto raccoglie bozze operative. Prima dell'uso commerciale vanno validate da professionisti abilitati.",
+        "Questo pacchetto raccoglie i documenti Vygo per attivazione online, clienti paganti e piloti aziendali.",
         fill=LIGHT_CYAN,
     )
     doc.add_paragraph("Documenti inclusi", style="Heading 1")

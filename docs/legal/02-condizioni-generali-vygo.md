@@ -1,6 +1,6 @@
 # Condizioni Generali Vygo
 
-BOZZA DA REVISIONARE CON AVVOCATO.
+Condizioni operative applicabili all'uso della piattaforma Vygo da parte di aziende di trasporto e logistica.
 
 ## 1. Definizioni
 
@@ -155,3 +155,15 @@ Trascorso il periodo indicato nel contratto, Vygo potra cancellare o anonimizzar
 Vygo puo aggiornare le condizioni per motivi tecnici, normativi o commerciali.
 
 Per modifiche sostanziali sara data comunicazione al Cliente.
+
+## 18. Contratto online e prova dell'accettazione
+
+L'accettazione delle condizioni puo avvenire tramite spunta online, firma elettronica semplice, firma digitale o altro sistema indicato da Vygo.
+
+Vygo puo conservare data, ora, utente, azienda, indirizzo tecnico ove disponibile, user agent, versione documento e stato pagamento per documentare l'attivazione del servizio.
+
+## 19. Ordine commerciale
+
+Prezzo, piano, durata, limiti, setup, storage, moduli speciali, sconti e penali sono indicati nell'Ordine Commerciale o nell'ordine online.
+
+In caso di contrasto tra condizioni generali e ordine commerciale, prevale l'ordine commerciale per le condizioni economiche specifiche.

@@ -1,20 +1,17 @@
 export const legalDocumentVersions = {
-  contract: 'vygo-contratto-saas-b2b-2026-07-13-v2',
-  dpa: 'vygo-dpa-2026-07-03',
-  marketing: 'vygo-marketing-2026-07-03',
-  commercialOrder: 'vygo-ordine-commerciale-2026-07-13',
-  privacy: 'vygo-privacy-2026-07-03',
-  staffTerms: 'vygo-staff-terms-2026-07-03',
-  terms: 'vygo-terms-2026-07-03',
+  contract: 'vygo-contratto-saas-b2b-2026-07-16-v3',
+  dpa: 'vygo-dpa-2026-07-16-v2',
+  marketing: 'vygo-marketing-2026-07-16',
+  commercialOrder: 'vygo-ordine-commerciale-2026-07-16-v2',
+  privacy: 'vygo-privacy-2026-07-16-v2',
+  staffTerms: 'vygo-staff-terms-2026-07-16-v2',
+  terms: 'vygo-terms-2026-07-16-v2',
 }
-
-const commonWarningIt =
-  'Bozza operativa per fase pilota. Prima del rilascio commerciale va rivista da consulente legale/privacy, anche in base alla societa che eroghera Vygo, ai fornitori scelti e ai paesi serviti.'
 
 export const legalDocumentsByLanguage = {
   it: {
     contract: {
-      intro: `${commonWarningIt} Questo contratto disciplina il rapporto SaaS tra Vygo e l azienda cliente. Piano, canone, durata, dati fiscali e condizioni economiche vengono completati nell ordine online salvato durante l attivazione.`,
+      intro: 'Questo contratto disciplina il rapporto SaaS tra Vygo e l azienda cliente. Piano, canone, durata, dati fiscali, accettazioni e condizioni economiche vengono completati e archiviati nell ordine online durante l attivazione.',
       sections: [
         { title: '1. Parti del contratto', body: 'Il contratto e concluso tra il soggetto che eroghera Vygo, indicato nei dati societari e fiscali pubblicati nel sito o nell ordine, e l azienda cliente che completa registrazione, dati fiscali, scelta piano e pagamento. La persona che accetta dichiara di avere potere di rappresentare o impegnare l azienda cliente.' },
         { title: '2. Documenti contrattuali', body: 'Il rapporto e composto da questo Contratto SaaS, Termini e Condizioni, Informativa Privacy, Nomina a responsabile del trattamento, Ordine online, piano scelto, eventuali allegati commerciali e successive modifiche accettate online. In caso di contrasto prevale l ordine online per prezzo, piano, durata, limiti e condizioni economiche specifiche.' },
@@ -40,20 +37,20 @@ export const legalDocumentsByLanguage = {
         { title: '22. Modifiche contrattuali', body: 'Vygo puo aggiornare condizioni, funzioni, listini, limiti o documenti per esigenze tecniche, normative, commerciali o di sicurezza. Le modifiche rilevanti vengono comunicate o mostrate in app. L uso continuato del servizio o una nuova accettazione online comportano accettazione della versione aggiornata, salvo diritto di recesso se previsto dall ordine o dalla legge.' },
         { title: '23. Cessione e subfornitori', body: 'Vygo puo usare fornitori tecnici e sub-responsabili per hosting, database, storage, email, notifiche, pagamenti, mappe, comunicazioni, monitoraggio, assistenza e funzioni future. Vygo puo cedere o trasferire il contratto in caso di riorganizzazione, conferimento, vendita di ramo, trasformazione societaria o ingresso della societa che gestira Vygo.' },
         { title: '24. Legge applicabile e foro', body: 'Salvo diversa indicazione nell ordine, il contratto e regolato dalla legge italiana. Per controversie tra imprese, il foro competente sara quello indicato nell ordine commerciale o, in mancanza, quello della sede del soggetto che eroga Vygo, salva diversa norma inderogabile. Questa clausola va approvata specificamente.' },
-        { title: '25. Clausole da approvare specificamente', body: 'L azienda approva specificamente le clausole su durata e rinnovo, recesso anticipato e penali, mancato pagamento e sospensione, modifiche del servizio, limiti di responsabilita, conservazione/cancellazione dati, cessione del contratto, legge applicabile e foro competente. Prima del lancio commerciale il testo dovra essere verificato da un legale e adattato alla societa Vygo definitiva.' },
+        { title: '25. Clausole da approvare specificamente', body: 'L azienda approva specificamente le clausole su durata e rinnovo, recesso anticipato e penali, mancato pagamento e sospensione, modifiche del servizio, limiti di responsabilita, conservazione/cancellazione dati, cessione del contratto, legge applicabile e foro competente. Nel flusso online Vygo richiede una spunta separata per tali clausole.' },
       ],
       title: 'Contratto SaaS e ordine online Vygo',
       version: legalDocumentVersions.contract,
     },
     dpa: {
-      intro: `${commonWarningIt} Questa nomina disciplina il ruolo di Vygo come responsabile del trattamento per i dati gestiti per conto dell azienda cliente.`,
+      intro: 'Questa nomina disciplina il ruolo di Vygo come responsabile del trattamento per i dati gestiti per conto dell azienda cliente.',
       sections: [
         { title: 'Ruoli privacy', body: 'L azienda cliente resta titolare del trattamento dei dati del proprio personale, dei propri mezzi e dei contenuti inseriti in Vygo. Vygo opera come fornitore tecnico e tratta tali dati per conto dell azienda, secondo le istruzioni ricevute e nei limiti necessari a erogare app, dashboard, chat, documenti, notifiche, scadenze, check, guasti, centro costi, report e assistenza.' },
         { title: 'Oggetto e durata', body: 'La nomina resta valida per tutta la durata del rapporto di servizio, inclusa la fase pilota gratuita o manualmente attivata. Se il rapporto termina, Vygo conserva, esporta o cancella i dati secondo le istruzioni dell azienda, le esigenze tecniche di sicurezza e gli obblighi di legge applicabili.' },
         { title: 'Categorie di dati e interessati', body: 'Possono essere trattati dati identificativi e di contatto di titolari, impiegati, autisti, magazzinieri e collaboratori; documenti professionali; scadenze; dati relativi a mezzi, attrezzature, check, guasti, costi e sanzioni; messaggi, allegati, foto, video, audio, metadati di chiamata e log tecnici.' },
         { title: 'Istruzioni dell azienda', body: 'Vygo tratta i dati solo per configurare e mantenere il servizio, fornire supporto, sicurezza, backup, notifiche e funzioni richieste dall azienda. L azienda e responsabile di indicare quali utenti abilitare, quali dati caricare e quali autorizzazioni interne applicare.' },
         { title: 'Riservatezza e sicurezza', body: 'Vygo limita l accesso ai dati a soggetti autorizzati, usa autenticazione, separazione dei dati per azienda, permessi applicativi, regole database, protezione dei file, log tecnici e misure ragionevoli di continuita operativa. Le password operative create dall azienda sono gestite per semplificare l accesso del personale e devono essere comunicate con attenzione.' },
-        { title: 'Sub-responsabili e fornitori', body: 'Vygo puo usare fornitori tecnici per hosting, database, storage, notifiche push, email, pagamenti, monitoraggio, assistenza, comunicazioni live o altri moduli attivati. Tali fornitori trattano dati solo per finalita tecniche collegate al servizio. L elenco operativo andra mantenuto aggiornato prima del lancio commerciale.' },
+        { title: 'Sub-responsabili e fornitori', body: 'Vygo puo usare fornitori tecnici per hosting, database, storage, notifiche push, email, pagamenti, monitoraggio, assistenza, comunicazioni live o altri moduli attivati. Tali fornitori trattano dati solo per finalita tecniche collegate al servizio. L elenco operativo dei fornitori viene mantenuto nella documentazione Vygo.' },
         { title: 'Assistenza al titolare', body: 'Nei limiti tecnici del servizio, Vygo aiuta l azienda a gestire richieste di accesso, rettifica, esportazione, cancellazione, limitazione, incidenti di sicurezza, audit ragionevoli e valutazioni richieste dalla normativa.' },
         { title: 'Violazioni di dati', body: 'Se Vygo viene a conoscenza di un incidente che possa compromettere dati personali trattati per conto dell azienda, informa l azienda senza ingiustificato ritardo e fornisce le informazioni ragionevolmente disponibili per valutare gli adempimenti privacy.' },
         { title: 'Export, cancellazione e restituzione', body: 'Su richiesta, l azienda potra ottenere esportazioni ragionevoli dei dati disponibili. La cancellazione definitiva puo richiedere tempi tecnici per backup, log, sicurezza, obblighi fiscali o prova del rapporto contrattuale.' },
@@ -63,7 +60,7 @@ export const legalDocumentsByLanguage = {
       version: legalDocumentVersions.dpa,
     },
     privacy: {
-      intro: `${commonWarningIt} L informativa spiega in modo chiaro quali dati possono essere trattati da Vygo durante uso web e app.`,
+      intro: 'L informativa spiega in modo chiaro quali dati possono essere trattati da Vygo durante uso web, app mobile e servizi collegati.',
       sections: [
         { title: 'Chi tratta i dati', body: 'Per i dati inseriti dall azienda e dal personale, l azienda cliente agisce normalmente come titolare del trattamento. Vygo agisce come fornitore e responsabile del trattamento. Per dati di account, sicurezza, amministrazione del servizio, assistenza, marketing diretto Vygo e gestione commerciale, Vygo puo agire come titolare autonomo.' },
         { title: 'Dati trattati', body: 'Vygo puo trattare dati aziendali, profili utente, username, password operative impostate dall azienda, telefono, ruolo, sede, foto profilo, documenti, scadenze, check, guasti, foto, video, audio, allegati, chat, notifiche, costi, sanzioni, report, log tecnici, dispositivo, lingua, token push e dati necessari all assistenza.' },
@@ -74,7 +71,7 @@ export const legalDocumentsByLanguage = {
         { title: 'Notifiche e dispositivi', body: 'Per inviare notifiche l app puo salvare token del dispositivo, ruolo account e preferenze. L utente puo gestire i permessi dal telefono. Se l utente cambia account sullo stesso dispositivo, Vygo prova ad aggiornare o rimuovere le sottoscrizioni collegate.' },
         { title: 'Conservazione', body: 'I dati restano per il tempo necessario al servizio, alla sicurezza, alla gestione contrattuale, agli obblighi amministrativi e allo storico operativo richiesto dall azienda. L azienda puo chiedere export o cancellazione secondo contratto e limiti tecnici.' },
         { title: 'Diritti', body: 'Gli interessati possono chiedere accesso, rettifica, cancellazione, limitazione, opposizione, portabilita ove applicabile e revoca dei consensi. Le richieste relative ai dati aziendali possono essere gestite tramite l azienda cliente; Vygo collabora nei limiti tecnici.' },
-        { title: 'Fornitori e trasferimenti', body: 'Vygo puo usare fornitori per cloud, database, storage, email, notifiche, pagamenti, assistenza, monitoraggio e servizi futuri. Se dati sono trattati fuori dallo Spazio Economico Europeo, saranno valutate garanzie adeguate prima del rilascio commerciale.' },
+        { title: 'Fornitori e trasferimenti', body: 'Vygo puo usare fornitori per cloud, database, storage, email, notifiche, pagamenti, assistenza, monitoraggio e servizi futuri. Se dati sono trattati fuori dallo Spazio Economico Europeo, Vygo valuta e applica garanzie adeguate quando richieste.' },
         { title: 'Sicurezza e incidenti', body: 'Vygo usa misure tecniche e organizzative ragionevoli per proteggere dati e accessi. Nessun sistema e immune da rischio. In caso di incidente rilevante, Vygo attiva verifiche e comunicazioni secondo legge e ruolo privacy.' },
         { title: 'Aggiornamenti', body: 'Questa informativa puo cambiare quando Vygo introduce nuove funzioni, fornitori, paesi o modelli commerciali. Le nuove versioni possono richiedere una nuova accettazione in app.' },
       ],
@@ -82,7 +79,7 @@ export const legalDocumentsByLanguage = {
       version: legalDocumentVersions.privacy,
     },
     staffTerms: {
-      intro: `${commonWarningIt} Queste regole valgono per autisti, ufficio, magazzino e personale che usa Vygo per conto dell azienda.`,
+      intro: 'Queste regole valgono per autisti, ufficio, magazzino e personale che usa Vygo per conto dell azienda.',
       sections: [
         { title: 'Account personale', body: 'Username e password sono personali. Non vanno condivisi con colleghi, terzi o persone non autorizzate. In caso di perdita del telefono, sospetto accesso non autorizzato o cambio ruolo, l utente deve avvisare subito l azienda.' },
         { title: 'Uso lavorativo', body: 'Vygo va usato per attivita aziendali: chat, documenti, scadenze, check, guasti, foto, video, audio, notifiche, report e comunicazioni operative. Non deve essere usato per contenuti personali, offensivi, illeciti o non pertinenti.' },
@@ -98,7 +95,7 @@ export const legalDocumentsByLanguage = {
       version: legalDocumentVersions.staffTerms,
     },
     terms: {
-      intro: `${commonWarningIt} Questi termini regolano uso di Vygo da parte delle aziende di trasporto e logistica, inclusa fase pilota gratuita o attivata manualmente.`,
+      intro: 'Questi termini regolano uso di Vygo da parte delle aziende di trasporto e logistica, inclusa eventuale fase pilota gratuita, attivata manualmente o convertita in cliente pagante.',
       sections: [
         { title: 'Oggetto del servizio', body: 'Vygo e una piattaforma SaaS per aziende di trasporto e logistica. Include dashboard web, app mobile, gestione persone e mezzi, documenti, scadenze, check, guasti, chat, allegati, notifiche, centro costi, report, import/export e funzioni future secondo disponibilita tecnica.' },
         { title: 'Fase pilota', body: 'Durante una prova pilota l azienda puo usare Vygo senza pagamento o con attivazione manuale. La pilota serve a testare funzioni, stabilita e flussi reali. Non costituisce promessa di disponibilita definitiva, livelli di servizio commerciali o obbligo di mantenere funzioni sperimentali.' },
@@ -121,46 +118,46 @@ export const legalDocumentsByLanguage = {
 
 const translatedMeta = {
   de: {
-    contract: ['SaaS-Vertrag und Online-Bestellung', 'Operativer Entwurf. Der endgueltige Auftrag wird mit Tarif, Firmendaten und Zahlung in der Aktivierung gespeichert.'],
-    dpa: ['Auftragsverarbeitungsvertrag', 'Operativer Entwurf fuer die Pilotphase. Vygo verarbeitet Unternehmensdaten als technischer Dienstleister nach Weisung des Kunden.'],
+    contract: ['SaaS-Vertrag und Online-Bestellung', 'Der Auftrag wird mit Tarif, Firmendaten, Akzeptanznachweisen und Zahlung im Aktivierungsprozess gespeichert.'],
+    dpa: ['Auftragsverarbeitungsvertrag', 'Vygo verarbeitet Unternehmensdaten als technischer Dienstleister nach Weisung des Kunden.'],
     privacy: ['Vygo Datenschutzhinweise', 'Diese Hinweise erklaeren, welche Daten Vygo in Web-Dashboard und App verarbeitet.'],
     staffTerms: ['Nutzungsregeln fuer Personal', 'Regeln fuer Fahrer, Buero, Lager und alle Personen, die Vygo im Auftrag des Unternehmens nutzen.'],
-    terms: ['SaaS-Nutzungsbedingungen', 'Bedingungen fuer die Nutzung von Vygo durch Transport- und Logistikunternehmen, einschliesslich Pilotphase.'],
+    terms: ['SaaS-Nutzungsbedingungen', 'Bedingungen fuer die Nutzung von Vygo durch Transport- und Logistikunternehmen.'],
   },
   en: {
-    contract: ['SaaS Agreement and Online Order', 'Operational draft. The final order is stored during activation with plan, company details and payment flow.'],
-    dpa: ['Data Processing Agreement', 'Operational draft for the pilot phase. Vygo processes customer company data as a technical provider under the customer company instructions.'],
+    contract: ['SaaS Agreement and Online Order', 'The order is stored during activation with plan, company details, acceptance evidence and payment flow.'],
+    dpa: ['Data Processing Agreement', 'Vygo processes customer company data as a technical provider under the customer company instructions.'],
     privacy: ['Vygo Privacy Notice', 'This notice explains which data Vygo may process in the web dashboard and mobile app.'],
     staffTerms: ['Staff App Rules', 'Rules for drivers, office, warehouse and staff using Vygo on behalf of the company.'],
-    terms: ['SaaS Terms and Conditions', 'Terms for transport and logistics companies using Vygo, including free or manually enabled pilot use.'],
+    terms: ['SaaS Terms and Conditions', 'Terms for transport and logistics companies using Vygo.'],
   },
   es: {
-    contract: ['Contrato SaaS y pedido online', 'Borrador operativo. El pedido definitivo se guarda durante la activacion con plan, datos fiscales y pago.'],
-    dpa: ['Encargo de tratamiento', 'Borrador operativo para fase piloto. Vygo trata datos de la empresa como proveedor tecnico siguiendo instrucciones del cliente.'],
+    contract: ['Contrato SaaS y pedido online', 'El pedido se guarda durante la activacion con plan, datos fiscales, aceptaciones y pago.'],
+    dpa: ['Encargo de tratamiento', 'Vygo trata datos de la empresa como proveedor tecnico siguiendo instrucciones del cliente.'],
     privacy: ['Politica de privacidad Vygo', 'Esta informacion explica que datos puede tratar Vygo en el panel web y la app movil.'],
     staffTerms: ['Reglas de uso para personal', 'Reglas para conductores, oficina, almacen y personal que usa Vygo por cuenta de la empresa.'],
-    terms: ['Terminos y condiciones SaaS', 'Condiciones de uso de Vygo para empresas de transporte y logistica, incluida la fase piloto.'],
+    terms: ['Terminos y condiciones SaaS', 'Condiciones de uso de Vygo para empresas de transporte y logistica.'],
   },
   fr: {
-    contract: ['Contrat SaaS et commande en ligne', 'Projet operationnel. La commande definitive est archivee pendant l activation avec plan, donnees entreprise et paiement.'],
-    dpa: ['Accord de sous-traitance', 'Projet operationnel pour phase pilote. Vygo traite les donnees de l entreprise comme prestataire technique selon ses instructions.'],
+    contract: ['Contrat SaaS et commande en ligne', 'La commande est archivee pendant l activation avec plan, donnees entreprise, acceptations et paiement.'],
+    dpa: ['Accord de sous-traitance', 'Vygo traite les donnees de l entreprise comme prestataire technique selon ses instructions.'],
     privacy: ['Notice de confidentialite Vygo', 'Cette notice explique les donnees que Vygo peut traiter dans le tableau de bord web et l application mobile.'],
     staffTerms: ['Regles d utilisation du personnel', 'Regles pour chauffeurs, bureau, entrepot et personnel utilisant Vygo pour l entreprise.'],
-    terms: ['Conditions SaaS', 'Conditions d utilisation de Vygo pour entreprises de transport et logistique, y compris phase pilote.'],
+    terms: ['Conditions SaaS', 'Conditions d utilisation de Vygo pour entreprises de transport et logistique.'],
   },
   pl: {
-    contract: ['Umowa SaaS i zamowienie online', 'Projekt roboczy. Ostateczne zamowienie jest zapisywane podczas aktywacji z planem, danymi firmy i platnoscia.'],
-    dpa: ['Umowa powierzenia przetwarzania', 'Projekt roboczy na etap pilotazowy. Vygo przetwarza dane firmy jako dostawca techniczny zgodnie z instrukcjami klienta.'],
+    contract: ['Umowa SaaS i zamowienie online', 'Zamowienie jest zapisywane podczas aktywacji z planem, danymi firmy, akceptacjami i platnoscia.'],
+    dpa: ['Umowa powierzenia przetwarzania', 'Vygo przetwarza dane firmy jako dostawca techniczny zgodnie z instrukcjami klienta.'],
     privacy: ['Informacja o prywatnosci Vygo', 'Informacja wyjasnia, jakie dane Vygo moze przetwarzac w panelu web i aplikacji mobilnej.'],
     staffTerms: ['Zasady korzystania dla personelu', 'Zasady dla kierowcow, biura, magazynu i osob uzywajacych Vygo w imieniu firmy.'],
-    terms: ['Warunki SaaS', 'Warunki korzystania z Vygo przez firmy transportowe i logistyczne, w tym etap pilotazowy.'],
+    terms: ['Warunki SaaS', 'Warunki korzystania z Vygo przez firmy transportowe i logistyczne.'],
   },
   ro: {
-    contract: ['Contract SaaS si comanda online', 'Proiect operational. Comanda finala este salvata la activare cu planul, datele companiei si plata.'],
-    dpa: ['Acord de prelucrare a datelor', 'Proiect operational pentru faza pilot. Vygo prelucreaza datele companiei ca furnizor tehnic, conform instructiunilor clientului.'],
+    contract: ['Contract SaaS si comanda online', 'Comanda este salvata la activare cu planul, datele companiei, acceptarile si plata.'],
+    dpa: ['Acord de prelucrare a datelor', 'Vygo prelucreaza datele companiei ca furnizor tehnic, conform instructiunilor clientului.'],
     privacy: ['Informare de confidentialitate Vygo', 'Aceasta informare explica datele pe care Vygo le poate prelucra in dashboard si aplicatia mobila.'],
     staffTerms: ['Reguli de utilizare pentru personal', 'Reguli pentru soferi, birou, depozit si personalul care foloseste Vygo pentru companie.'],
-    terms: ['Termeni si conditii SaaS', 'Termeni pentru companiile de transport si logistica ce folosesc Vygo, inclusiv faza pilot.'],
+    terms: ['Termeni si conditii SaaS', 'Termeni pentru companiile de transport si logistica ce folosesc Vygo.'],
   },
 }
 
@@ -182,9 +179,9 @@ const translatedBodies = {
     'Fristen, Dokumente, Radar, Kostenstelle und Berichte sind operative Hilfen. Sie ersetzen keine rechtliche, steuerliche, buchhalterische, arbeitsrechtliche oder sicherheitstechnische Pruefung.',
     'Vygo nutzt angemessene technische und organisatorische Massnahmen: Authentifizierung, Unternehmens-Trennung, Rollen, Datenbankregeln, Dateischutz, Protokolle und Sicherungen. Kein System ist risikofrei.',
     'Daten werden solange gespeichert, wie es fuer Dienst, Sicherheit, Vertrag, Nachweis und gesetzliche Pflichten erforderlich ist. Export oder Loeschung erfolgen nach Verfahren und technischen Grenzen.',
-    'Vygo kann technische Anbieter fuer Hosting, Datenbank, Storage, Benachrichtigungen, E-Mail, Zahlungen, Support und Monitoring nutzen. Internationale Transfers werden vor dem kommerziellen Start geprueft.',
+    'Vygo kann technische Anbieter fuer Hosting, Datenbank, Storage, Benachrichtigungen, E-Mail, Zahlungen, Support und Monitoring nutzen. Internationale Transfers werden mit geeigneten Garantien verwaltet, wenn dies erforderlich ist.',
     'Dokumente koennen aktualisiert werden, wenn Funktionen, Anbieter, Laender oder Geschaeftsmodell wechseln. Neue Versionen koennen erneute Zustimmung verlangen.',
-    'Diese Texte sind ein Pilot-Entwurf und muessen vor dem kommerziellen Start rechtlich geprueft werden.',
+    'Diese Dokumente koennen aktualisiert werden; neue Versionen koennen eine erneute Zustimmung verlangen.',
   ],
   en: [
     'The customer company remains responsible for its staff, fleet and operational data. Vygo provides the technical platform and processes data only to deliver the agreed features.',
@@ -194,9 +191,9 @@ const translatedBodies = {
     'Deadlines, documents, radar, cost center and reports are operational support tools. They do not replace legal, tax, accounting, employment, safety or maintenance checks.',
     'Vygo uses reasonable technical and organisational measures: authentication, company separation, roles, database rules, file protection, logs and backups. No system is risk-free.',
     'Data is kept for as long as needed for the service, security, contract evidence and legal obligations. Export or deletion follows agreed procedures and technical limits.',
-    'Vygo may use technical providers for hosting, database, storage, notifications, email, payments, support and monitoring. International transfers will be assessed before commercial launch.',
+    'Vygo may use technical providers for hosting, database, storage, notifications, email, payments, support and monitoring. International transfers are managed with suitable safeguards where required.',
     'Documents may be updated when features, providers, countries or business model change. New versions may require renewed acceptance.',
-    'These texts are pilot drafts and must be reviewed legally before commercial launch.',
+    'These documents may be updated; new versions may require renewed acceptance.',
   ],
   es: [
     'La empresa cliente sigue siendo responsable de sus datos de personal, flota y operativa. Vygo presta la plataforma tecnica y trata datos solo para entregar las funciones acordadas.',
@@ -206,9 +203,9 @@ const translatedBodies = {
     'Vencimientos, documentos, radar, centro de costes e informes son apoyo operativo. No sustituyen revision legal, fiscal, contable, laboral, de seguridad o mantenimiento.',
     'Vygo usa medidas razonables: autenticacion, separacion por empresa, roles, reglas de base de datos, proteccion de archivos, logs y copias. Ningun sistema esta libre de riesgo.',
     'Los datos se conservan mientras sean necesarios para servicio, seguridad, contrato y obligaciones legales. Exportacion o borrado siguen procedimientos y limites tecnicos.',
-    'Vygo puede usar proveedores tecnicos para hosting, base de datos, almacenamiento, notificaciones, email, pagos, soporte y monitorizacion. Las transferencias internacionales se evaluaran antes del lanzamiento comercial.',
+    'Vygo puede usar proveedores tecnicos para hosting, base de datos, almacenamiento, notificaciones, email, pagos, soporte y monitorizacion. Las transferencias internacionales se gestionan con garantias adecuadas cuando sea necesario.',
     'Los documentos pueden actualizarse si cambian funciones, proveedores, paises o modelo de negocio. Nuevas versiones pueden requerir nueva aceptacion.',
-    'Estos textos son borradores para piloto y deben revisarse legalmente antes del lanzamiento comercial.',
+    'Estos documentos pueden actualizarse; nuevas versiones pueden requerir nueva aceptacion.',
   ],
   fr: [
     'L entreprise cliente reste responsable des donnees de son personnel, de sa flotte et de son exploitation. Vygo fournit la plateforme technique et traite les donnees seulement pour fournir les fonctions convenues.',
@@ -218,9 +215,9 @@ const translatedBodies = {
     'Echeances, documents, radar, centre de couts et rapports sont des aides operationnelles. Ils ne remplacent pas les controles juridiques, fiscaux, comptables, sociaux, securite ou maintenance.',
     'Vygo applique des mesures raisonnables: authentification, separation par entreprise, roles, regles base de donnees, protection fichiers, logs et sauvegardes. Aucun systeme n est sans risque.',
     'Les donnees sont conservees le temps necessaire au service, a la securite, au contrat et aux obligations legales. Export ou suppression suivent les procedures et limites techniques.',
-    'Vygo peut utiliser des prestataires techniques pour cloud, base de donnees, stockage, notifications, email, paiements, support et monitoring. Les transferts internationaux seront evalues avant lancement commercial.',
+    'Vygo peut utiliser des prestataires techniques pour cloud, base de donnees, stockage, notifications, email, paiements, support et monitoring. Les transferts internationaux sont geres avec des garanties appropriees lorsque necessaire.',
     'Les documents peuvent changer avec les fonctions, prestataires, pays ou modele commercial. Une nouvelle version peut demander une nouvelle acceptation.',
-    'Ces textes sont des projets pour pilote et doivent etre valides juridiquement avant lancement commercial.',
+    'Ces documents peuvent etre mis a jour; une nouvelle version peut demander une nouvelle acceptation.',
   ],
   pl: [
     'Firma klient pozostaje odpowiedzialna za dane personelu, floty i operacji. Vygo dostarcza platforme techniczna i przetwarza dane tylko w celu udostepnienia uzgodnionych funkcji.',
@@ -230,9 +227,9 @@ const translatedBodies = {
     'Terminy, dokumenty, radar, centrum kosztow i raporty sa wsparciem operacyjnym. Nie zastepuja kontroli prawnej, podatkowej, ksiegowej, BHP, kadrowej ani serwisowej.',
     'Vygo stosuje rozsadne srodki: uwierzytelnianie, separacje firm, role, reguly bazy danych, ochrone plikow, logi i kopie. Zaden system nie jest wolny od ryzyka.',
     'Dane sa przechowywane tak dlugo, jak wymaga tego usluga, bezpieczenstwo, umowa i obowiazki prawne. Eksport lub usuniecie odbywa sie wedlug procedur i ograniczen technicznych.',
-    'Vygo moze korzystac z dostawcow technicznych dla hostingu, bazy, storage, powiadomien, email, platnosci, wsparcia i monitoringu. Transfery poza EOG zostana ocenione przed startem komercyjnym.',
+    'Vygo moze korzystac z dostawcow technicznych dla hostingu, bazy, storage, powiadomien, email, platnosci, wsparcia i monitoringu. Transfery poza EOG sa zarzadzane z odpowiednimi zabezpieczeniami, gdy jest to wymagane.',
     'Dokumenty moga byc aktualizowane przy zmianie funkcji, dostawcow, krajow lub modelu biznesowego. Nowe wersje moga wymagac ponownej akceptacji.',
-    'To sa wersje robocze na pilotaz i wymagaja oceny prawnej przed startem komercyjnym.',
+    'Dokumenty moga byc aktualizowane; nowe wersje moga wymagac ponownej akceptacji.',
   ],
   ro: [
     'Compania client ramane responsabila pentru datele personalului, flotei si operatiunilor. Vygo furnizeaza platforma tehnica si prelucreaza date doar pentru functiile convenite.',
@@ -242,9 +239,9 @@ const translatedBodies = {
     'Scadentele, documentele, radarul, centrul de costuri si rapoartele sunt suport operational. Nu inlocuiesc verificarile juridice, fiscale, contabile, de munca, securitate sau mentenanta.',
     'Vygo foloseste masuri rezonabile: autentificare, separare pe companii, roluri, reguli baza de date, protectie fisiere, loguri si backup. Niciun sistem nu este fara risc.',
     'Datele sunt pastrate cat este necesar pentru serviciu, securitate, contract si obligatii legale. Exportul sau stergerea urmeaza proceduri si limite tehnice.',
-    'Vygo poate folosi furnizori tehnici pentru hosting, baza de date, stocare, notificari, email, plati, suport si monitorizare. Transferurile internationale vor fi evaluate inainte de lansarea comerciala.',
+    'Vygo poate folosi furnizori tehnici pentru hosting, baza de date, stocare, notificari, email, plati, suport si monitorizare. Transferurile internationale sunt gestionate cu garantii adecvate, cand este necesar.',
     'Documentele pot fi actualizate cand se schimba functii, furnizori, tari sau modelul comercial. Versiunile noi pot cere acceptare noua.',
-    'Aceste texte sunt proiecte pentru pilot si trebuie revizuite legal inainte de lansarea comerciala.',
+    'Aceste documente pot fi actualizate; versiunile noi pot cere acceptare noua.',
   ],
 }
 

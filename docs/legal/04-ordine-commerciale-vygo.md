@@ -1,6 +1,6 @@
 # Ordine Commerciale Vygo
 
-BOZZA DA USARE COME SCHEDA CONTRATTUALE.
+Scheda economica e operativa del piano acquistato. Quando l'ordine viene accettato online, i dati sono salvati nella busta contrattuale Vygo.
 
 ## Cliente
 
@@ -86,7 +86,7 @@ Rinnovo automatico:
 
 Preavviso disdetta:
 
-## Penale recesso anticipato
+## Penale recesso anticipato e durata minima
 
 In caso di recesso anticipato non giustificato prima della durata minima:
 
@@ -94,7 +94,7 @@ In caso di recesso anticipato non giustificato prima della durata minima:
 - [ ] 70% dei canoni residui per contratti scontati 24/36 mesi
 - [ ] altra formula: [da completare]
 
-Da validare con avvocato prima dell'uso.
+La formula applicabile deve essere indicata chiaramente prima dell'accettazione online o firma dell'ordine.
 
 ## Setup
 
@@ -122,3 +122,17 @@ Fornitore:
 Data:
 
 Firma:
+
+## Accettazione online
+
+Se l'ordine viene accettato online, la firma puo essere sostituita dalla registrazione informatica di:
+
+- utente che accetta;
+- azienda;
+- data e ora;
+- piano;
+- dati fiscali;
+- versione documenti;
+- spunta condizioni generali;
+- spunta clausole specifiche;
+- esito pagamento.

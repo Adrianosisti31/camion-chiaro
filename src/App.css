@@ -13855,6 +13855,10 @@ body:has(.app-shell) {
   overflow: hidden;
 }
 
+.legal-archive-panel {
+  overflow: hidden;
+}
+
 .storage-panel {
   overflow: hidden;
 }
@@ -13904,6 +13908,24 @@ body:has(.app-shell) {
   display: grid;
   gap: 9px;
   padding: 0 20px 20px;
+}
+
+.compact-panel-copy {
+  margin: -4px 20px 12px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.legal-archive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 20px 14px;
+}
+
+.legal-archive-panel .detail-line {
+  margin: 0 20px 20px;
 }
 
 .invoice-list-heading {

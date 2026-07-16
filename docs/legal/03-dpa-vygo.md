@@ -1,6 +1,6 @@
 # Accordo Trattamento Dati / DPA Vygo
 
-BOZZA DA REVISIONARE CON CONSULENTE PRIVACY.
+Nomina privacy operativa per il trattamento dei dati aziendali gestiti da Vygo per conto del Cliente.
 
 ## 1. Ruoli privacy
 
@@ -156,3 +156,13 @@ Il Cliente deve:
 - autorizzare gli utenti interni;
 - gestire richieste privacy;
 - evitare usi non proporzionati o non comunicati.
+
+## 16. Elenco fornitori e aggiornamenti
+
+Vygo mantiene un elenco operativo dei fornitori tecnici principali usati per erogare il servizio.
+
+In caso di cambio significativo di fornitore, area geografica, funzione o rischio, Vygo aggiorna la documentazione e, se necessario, richiede nuova accettazione.
+
+## 17. Allegato misure tecniche
+
+Le misure tecniche e organizzative possono essere descritte anche in allegati separati, schede sicurezza, registro sub-responsabili o documentazione admin.

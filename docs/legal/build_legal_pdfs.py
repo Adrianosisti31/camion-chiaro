@@ -43,6 +43,8 @@ SOURCE_FILES = [
     "04-ordine-commerciale-vygo.md",
     "05-accordo-pilota-vygo.md",
     "06-checklist-legale-vygo.md",
+    "07-informativa-privacy-vygo.md",
+    "08-procedura-attivazione-online-vygo.md",
 ]
 
 
@@ -197,7 +199,7 @@ def header_footer(canvas, doc, title: str):
     canvas.setStrokeColor(MID_GRAY)
     canvas.line(16 * mm, height - 18 * mm, width - 16 * mm, height - 18 * mm)
     canvas.setFont("Helvetica", 7.2)
-    canvas.drawString(16 * mm, 10 * mm, "Vygo - documento riservato - bozza da validare legalmente")
+    canvas.drawString(16 * mm, 10 * mm, "Vygo - documento contrattuale riservato")
     canvas.drawRightString(width - 16 * mm, 10 * mm, f"Pagina {doc.page}")
     canvas.restoreState()
 
@@ -219,10 +221,10 @@ def metadata_table(styles):
             Paragraph("STATO", styles["VygoMetaLabel"]),
         ],
         [
-            Paragraph("Bozza operativa", styles["VygoMetaValue"]),
-            Paragraph("Revisione legale", styles["VygoMetaValue"]),
+            Paragraph("Operativa", styles["VygoMetaValue"]),
+            Paragraph("Clienti B2B", styles["VygoMetaValue"]),
             Paragraph(date.today().strftime("%d/%m/%Y"), styles["VygoMetaValue"]),
-            Paragraph("Non definitiva", styles["VygoMetaValue"]),
+            Paragraph("Da completare", styles["VygoMetaValue"]),
         ],
     ]
     table = Table(rows, colWidths=[42 * mm] * 4, hAlign="CENTER")
@@ -338,7 +340,7 @@ def build_pdf(source: Path) -> Path:
         Paragraph("Pacchetto contrattuale Vygo", styles["VygoSubtitle"]),
         metadata_table(styles),
         Spacer(1, 10),
-        callout("Documento preparatorio: usare per revisione con avvocato, consulente privacy o cliente pilota. Non usare come parere legale definitivo.", styles),
+        callout("Documento operativo Vygo: completare con dati societari, piano scelto, durata e condizioni economiche applicabili.", styles),
         Spacer(1, 6),
     ]
     story.extend(blocks_to_story(blocks, styles))
@@ -367,7 +369,7 @@ def build_index(generated: list[Path]) -> Path:
         Paragraph("Documenti per pilota, clienti paganti e revisione professionale", styles["VygoSubtitle"]),
         metadata_table(styles),
         Spacer(1, 10),
-        callout("Questo pacchetto raccoglie bozze operative. Prima dell'uso commerciale vanno validate da professionisti abilitati.", styles, fill=LIGHT_CYAN),
+        callout("Questo pacchetto raccoglie i documenti Vygo per attivazione online, clienti paganti e piloti aziendali.", styles, fill=LIGHT_CYAN),
         Paragraph("Documenti inclusi", styles["VygoH1"]),
     ]
     for item in generated:

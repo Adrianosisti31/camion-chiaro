@@ -1,8 +1,8 @@
 # Vygo - pacchetto contrattuale
 
-Questa cartella contiene bozze operative per preparare i contratti Vygo.
+Questa cartella contiene il pacchetto contrattuale operativo di Vygo per clienti B2B, piloti aziendali, attivazione online, privacy e archiviazione delle accettazioni.
 
-Sono documenti di lavoro, non pareri legali definitivi. Prima dell'uso commerciale vanno verificati da avvocato, consulente privacy e commercialista.
+Nota interna: prima dell'uso commerciale su larga scala e opportuno far verificare testi, penali, foro, privacy e fiscalita da professionisti abilitati. La struttura tecnica, pero, e gia pensata per accettazione online, storico versione e archivio admin.
 
 ## Documenti
 
@@ -12,6 +12,8 @@ Sono documenti di lavoro, non pareri legali definitivi. Prima dell'uso commercia
 - `04-ordine-commerciale-vygo.md` - scheda economica/piano acquistato.
 - `05-accordo-pilota-vygo.md` - accordo per test gratuito o agevolato.
 - `06-checklist-legale-vygo.md` - cosa far controllare prima del lancio.
+- `07-informativa-privacy-vygo.md` - informativa privacy completa.
+- `08-procedura-attivazione-online-vygo.md` - flusso online: registrazione, contratto, Stripe, archivio.
 
 ## Struttura consigliata per clienti paganti
 
@@ -24,4 +26,4 @@ Sono documenti di lavoro, non pareri legali definitivi. Prima dell'uso commercia
 ## Strategia
 
 Per i primi test usare l'accordo pilota.
-Per i clienti veri usare contratto minimo 12 mesi, setup iniziale non rimborsabile e penale moderata in caso di recesso anticipato.
+Per i clienti veri usare ordine online, contratto SaaS, condizioni generali, DPA, privacy, pagamento Stripe e busta contrattuale archiviata.

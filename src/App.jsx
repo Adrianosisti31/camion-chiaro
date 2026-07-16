@@ -470,7 +470,7 @@ const planResourceLimitFields = {
 }
 const legalDocumentLibrary = {
   dpa: {
-    intro: 'Bozza di nomina a responsabile del trattamento. Prima del rilascio commerciale va revisionata da consulente privacy.',
+    intro: 'Nomina a responsabile del trattamento per i dati che Vygo gestisce per conto dell azienda cliente.',
     sections: [
       {
         body: 'L azienda cliente resta titolare dei dati inseriti in Vygo. Vygo opera come fornitore tecnico e tratta i dati solo per rendere disponibili app, dashboard, notifiche, documenti, chat, report e assistenza.',
@@ -494,10 +494,10 @@ const legalDocumentLibrary = {
       },
     ],
     title: 'Nomina responsabile trattamento',
-    version: 'vygo-dpa-2026-07-02',
+    version: 'vygo-dpa-2026-07-16-v2',
   },
   privacy: {
-    intro: 'Bozza informativa privacy Vygo. Serve per rendere chiaro cosa viene trattato dentro app e dashboard.',
+    intro: 'Informativa Privacy Vygo per spiegare quali dati vengono trattati dentro app, dashboard e servizi collegati.',
     sections: [
       {
         body: 'Vygo tratta i dati necessari a gestire aziende logistiche, utenti, autisti, personale, mezzi, documenti, scadenze, guasti, chat, notifiche, chiamate vocali, costi, report e assistenza.',
@@ -525,7 +525,7 @@ const legalDocumentLibrary = {
       },
     ],
     title: 'Informativa Privacy Vygo',
-    version: 'vygo-privacy-2026-07-02',
+    version: 'vygo-privacy-2026-07-16-v2',
   },
   staffTerms: {
     intro: 'Regole base per autisti, magazzino, ufficio e personale che usa l app Vygo.',
@@ -556,10 +556,10 @@ const legalDocumentLibrary = {
       },
     ],
     title: 'Regole uso app personale',
-    version: 'vygo-staff-terms-2026-07-02',
+    version: 'vygo-staff-terms-2026-07-16-v2',
   },
   terms: {
-    intro: 'Bozza Termini e Condizioni SaaS Vygo. Da validare legalmente prima del lancio commerciale.',
+    intro: 'Termini e Condizioni SaaS Vygo per aziende di trasporto e logistica.',
     sections: [
       {
         body: 'Vygo e un servizio software per aziende di trasporto e logistica. Include dashboard aziendale, app personale, scadenze, documenti, check, guasti, chat, notifiche, chiamate vocali quando tecnicamente attivate, centro costi e report secondo il piano acquistato.',
@@ -587,7 +587,7 @@ const legalDocumentLibrary = {
       },
     ],
     title: 'Termini e Condizioni SaaS',
-    version: 'vygo-terms-2026-07-02',
+    version: 'vygo-terms-2026-07-16-v2',
   },
 }
 const adminBillingPlanOptions = [
@@ -11707,6 +11707,39 @@ function LegalReadButton({ documentId, label = 'Leggi', onOpen }) {
   )
 }
 
+function getLegalDocumentText(document) {
+  if (!document) return ''
+  return [
+    document.title,
+    `Versione ${document.version}`,
+    '',
+    document.intro,
+    '',
+    ...document.sections.flatMap((section) => [
+      section.title,
+      section.body,
+      '',
+    ]),
+  ].join('\n')
+}
+
+function downloadLegalDocument(document) {
+  if (!document || typeof window === 'undefined') return
+  const safeName = `${document.title}-${document.version}`
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+  const blob = new Blob([getLegalDocumentText(document)], { type: 'text/plain;charset=utf-8' })
+  const url = window.URL.createObjectURL(blob)
+  const link = window.document.createElement('a')
+  link.href = url
+  link.download = `${safeName || 'documento-vygo'}.txt`
+  link.click()
+  window.URL.revokeObjectURL(url)
+}
+
 function LegalDocumentModal({ documentId, onClose }) {
   const { language } = useI18n()
   const document = documentId ? getLegalDocument(documentId, language) ?? legalDocumentLibrary[documentId] : null
@@ -11745,6 +11778,10 @@ function LegalDocumentModal({ documentId, onClose }) {
           </p>
         </div>
         <footer className="legal-document-footer">
+          <button className="secondary-button compact-button" onClick={() => downloadLegalDocument(document)} type="button">
+            <Download size={16} />
+            Scarica
+          </button>
           <button className="primary-button compact-button" onClick={onClose} type="button">
             <Check size={16} />
             Ho letto
@@ -18596,6 +18633,7 @@ function SettingsWorkspace({
     vatNumber: companyProfile.vatNumber ?? '',
   })
   const [isSaving, setIsSaving] = useState(false)
+  const [openLegalDocument, setOpenLegalDocument] = useState('')
   const storageLimitBytes = getCompanyStorageLimitBytes(companyProfile)
   const storageUsagePercent = getStorageUsagePercent(companyStorageSummary, companyProfile)
   const storageBreakdown = [
@@ -18740,6 +18778,25 @@ function SettingsWorkspace({
             )}
           </div>
         </aside>
+        <aside className="panel legal-archive-panel">
+          <div className="panel-header compact">
+            <div>
+              <p className="overline">Archivio legale</p>
+              <h2>Contratti e privacy</h2>
+            </div>
+            <FileText size={20} />
+          </div>
+          <p className="compact-panel-copy">
+            Riapri e scarica i documenti collegati all account azienda.
+          </p>
+          <div className="legal-archive-actions">
+            <LegalReadButton documentId="contract" label="Contratto" onOpen={setOpenLegalDocument} />
+            <LegalReadButton documentId="terms" label="Termini" onOpen={setOpenLegalDocument} />
+            <LegalReadButton documentId="privacy" label="Privacy" onOpen={setOpenLegalDocument} />
+            <LegalReadButton documentId="dpa" label="DPA" onOpen={setOpenLegalDocument} />
+          </div>
+          <DetailLine label="Versione contratto" value={legalDocumentVersions.contract} />
+        </aside>
         <aside className="panel storage-panel">
           <div className="panel-header compact">
             <div>
@@ -18784,6 +18841,7 @@ function SettingsWorkspace({
           />
         </div>
       </div>
+      <LegalDocumentModal documentId={openLegalDocument} onClose={() => setOpenLegalDocument('')} />
     </section>
   )
 }
