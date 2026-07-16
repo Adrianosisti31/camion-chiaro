@@ -17336,8 +17336,11 @@ const businessCategoryOptions = [
   { label: 'Viaggi / servizi', value: 'transport_revenue' },
   { label: 'Cliente / commessa', value: 'customer' },
   { label: 'Affitto o mutuo', value: 'rent_mortgage' },
+  { label: 'Leasing / noleggi mezzi', value: 'leasing_rentals' },
   { label: 'Personale', value: 'payroll' },
   { label: 'Bollette e utenze', value: 'utilities' },
+  { label: 'Software e telefonia', value: 'software_phone' },
+  { label: 'Commercialista e banca', value: 'accountant_bank' },
   { label: 'Assicurazioni', value: 'insurance' },
   { label: 'Pedaggi', value: 'toll' },
   { label: 'Carburante', value: 'fuel' },
@@ -17465,6 +17468,16 @@ function buildManagementControlData({
     .filter((entry) => entry.entryType !== 'revenue')
     .reduce((total, entry) => total + Number(entry.amountCents ?? 0), 0)
   const operationalCostCents = currentMonthCostEntries.reduce((total, entry) => total + Number(entry.amountCents ?? 0), 0)
+  const businessCostByCategoryCents = currentMonthBusinessEntries.reduce((totals, entry) => {
+    const category = entry.category || 'other'
+    totals[category] = (totals[category] ?? 0) + Number(entry.amountCents ?? 0)
+    return totals
+  }, {})
+  const costEntryByCategoryCents = currentMonthCostEntries.reduce((totals, entry) => {
+    const category = entry.category || 'other'
+    totals[category] = (totals[category] ?? 0) + Number(entry.amountCents ?? 0)
+    return totals
+  }, {})
   const fuelLoadRows = currentMonthFuelMovements.filter((movement) => movement.movementType === 'load' && Number(movement.totalCostCents ?? 0) > 0)
   const fuelCostSourceRows = fuelLoadRows.length
     ? fuelLoadRows
@@ -17520,6 +17533,8 @@ function buildManagementControlData({
     anomalyRows,
     averageKmPerLiter,
     businessCostCents,
+    businessCostByCategoryCents,
+    costEntryByCategoryCents,
     fuelCostCents,
     lowTankRows,
     marginCents,
@@ -17593,6 +17608,22 @@ function ManagementControlWorkspace({
     title: '',
     vehicleId: '',
   })
+  const [profitSimulator, setProfitSimulator] = useState({
+    accountantBank: '',
+    fuel: '',
+    insurance: '',
+    leasingRentals: '',
+    maintenance: '',
+    other: '',
+    payroll: '',
+    rentMortgage: '',
+    revenue: '',
+    softwarePhone: '',
+    taxReserveRate: '35',
+    tolls: '',
+    utilities: '',
+    vehicleCount: '',
+  })
   const [status, setStatus] = useState('')
   const data = buildManagementControlData({
     businessEntryRecords,
@@ -17610,6 +17641,65 @@ function ManagementControlWorkspace({
     !['Archiviato', 'archived'].includes(person.status)
     && (person.personType === 'mechanic' || person.department === 'warehouse')
   ))
+  const activeVehicleCount = vehicleRecords.filter((vehicle) => !['archived', 'Archiviato'].includes(vehicle.status)).length
+  const getSimulatorMoneyCents = (field, fallbackCents = 0) => (
+    String(profitSimulator[field] ?? '').trim() ? parseMoneyToCents(profitSimulator[field]) : Number(fallbackCents ?? 0)
+  )
+  const simulatorRevenueCents = getSimulatorMoneyCents('revenue', data.revenueCents)
+  const simulatorPayrollCents = getSimulatorMoneyCents('payroll', data.businessCostByCategoryCents.payroll)
+  const simulatorRentMortgageCents = getSimulatorMoneyCents('rentMortgage', data.businessCostByCategoryCents.rent_mortgage)
+  const simulatorLeasingRentalsCents = getSimulatorMoneyCents('leasingRentals', data.businessCostByCategoryCents.leasing_rentals)
+  const simulatorUtilitiesCents = getSimulatorMoneyCents('utilities', data.businessCostByCategoryCents.utilities)
+  const simulatorSoftwarePhoneCents = getSimulatorMoneyCents('softwarePhone', data.businessCostByCategoryCents.software_phone)
+  const simulatorAccountantBankCents = getSimulatorMoneyCents('accountantBank', data.businessCostByCategoryCents.accountant_bank)
+  const simulatorInsuranceCents = getSimulatorMoneyCents('insurance', Number(data.businessCostByCategoryCents.insurance ?? 0) + Number(data.costEntryByCategoryCents.insurance ?? 0))
+  const simulatorTollsCents = getSimulatorMoneyCents('tolls', Number(data.businessCostByCategoryCents.toll ?? 0) + Number(data.costEntryByCategoryCents.toll ?? 0))
+  const simulatorFuelCents = getSimulatorMoneyCents('fuel', data.fuelCostCents + Number(data.businessCostByCategoryCents.fuel ?? 0) + Number(data.costEntryByCategoryCents.fuel ?? 0))
+  const simulatorMaintenanceCents = getSimulatorMoneyCents(
+    'maintenance',
+    Number(data.costEntryByCategoryCents.maintenance ?? 0)
+    + Number(data.costEntryByCategoryCents.repair ?? 0)
+    + Number(data.costEntryByCategoryCents.tires ?? 0)
+    + Number(data.costEntryByCategoryCents.revision ?? 0),
+  )
+  const simulatorOtherCents = getSimulatorMoneyCents(
+    'other',
+    Number(data.businessCostByCategoryCents.other ?? 0)
+    + Number(data.costEntryByCategoryCents.other ?? 0)
+    + Number(data.costEntryByCategoryCents.tax ?? 0)
+    + Number(data.costEntryByCategoryCents.cleaning ?? 0)
+    + Number(data.costEntryByCategoryCents.fine ?? 0),
+  )
+  const simulatorExpenseRows = [
+    { cents: simulatorPayrollCents, field: 'payroll', label: 'Personale' },
+    { cents: simulatorRentMortgageCents, field: 'rentMortgage', label: 'Affitto / mutuo struttura' },
+    { cents: simulatorLeasingRentalsCents, field: 'leasingRentals', label: 'Leasing / noleggi mezzi' },
+    { cents: simulatorUtilitiesCents, field: 'utilities', label: 'Bollette e utenze' },
+    { cents: simulatorSoftwarePhoneCents, field: 'softwarePhone', label: 'Software e telefonia' },
+    { cents: simulatorAccountantBankCents, field: 'accountantBank', label: 'Commercialista e banca' },
+    { cents: simulatorInsuranceCents, field: 'insurance', label: 'Assicurazioni' },
+    { cents: simulatorTollsCents, field: 'tolls', label: 'Pedaggi / autostrade' },
+    { cents: simulatorFuelCents, field: 'fuel', label: 'Gasolio' },
+    { cents: simulatorMaintenanceCents, field: 'maintenance', label: 'Manutenzioni, gomme, revisioni' },
+    { cents: simulatorOtherCents, field: 'other', label: 'Altro, bolli, sanzioni' },
+  ]
+  const simulatorTotalExpensesCents = simulatorExpenseRows.reduce((total, row) => total + row.cents, 0)
+  const simulatorMarginBeforeTaxCents = simulatorRevenueCents - simulatorTotalExpensesCents
+  const simulatorTaxReserveRate = Math.max(0, parseDecimalInput(profitSimulator.taxReserveRate) / 100)
+  const simulatorTaxReserveCents = Math.max(0, Math.round(simulatorMarginBeforeTaxCents * simulatorTaxReserveRate))
+  const simulatorNetCents = simulatorMarginBeforeTaxCents - simulatorTaxReserveCents
+  const simulatorVehicleCount = Math.max(1, Math.floor(parseDecimalInput(profitSimulator.vehicleCount) || activeVehicleCount || 1))
+  const simulatorRevenuePerVehicleCents = Math.round(simulatorRevenueCents / simulatorVehicleCount)
+  const simulatorCostPerVehicleCents = Math.round(simulatorTotalExpensesCents / simulatorVehicleCount)
+  const simulatorMarginPercent = simulatorRevenueCents ? Math.round((simulatorMarginBeforeTaxCents / simulatorRevenueCents) * 100) : 0
+  const simulatorDailyBreakEvenCents = Math.round(simulatorTotalExpensesCents / 26)
+  const simulatorMissingRevenueCents = Math.max(0, simulatorTotalExpensesCents - simulatorRevenueCents)
+  const simulatorBiggestExpense = simulatorExpenseRows.reduce((biggest, row) => (row.cents > biggest.cents ? row : biggest), { cents: 0, label: 'Nessun costo' })
+  const simulatorVerdict = simulatorNetCents > 0
+    ? `L azienda guadagna circa ${formatMoneyCents(simulatorNetCents, defaultCurrency)} netti prudenziali nel mese.`
+    : simulatorNetCents < 0
+      ? `L azienda perde circa ${formatMoneyCents(Math.abs(simulatorNetCents), defaultCurrency)} nel mese.`
+      : 'L azienda e a pareggio con i dati inseriti.'
 
   function updateTankForm(field, value) {
     setTankForm((currentForm) => ({ ...currentForm, [field]: value }))
@@ -17625,6 +17715,29 @@ function ManagementControlWorkspace({
 
   function updateBusinessForm(field, value) {
     setBusinessForm((currentForm) => ({ ...currentForm, [field]: value }))
+  }
+
+  function updateProfitSimulator(field, value) {
+    setProfitSimulator((currentForm) => ({ ...currentForm, [field]: value }))
+  }
+
+  function resetProfitSimulator() {
+    setProfitSimulator({
+      accountantBank: '',
+      fuel: '',
+      insurance: '',
+      leasingRentals: '',
+      maintenance: '',
+      other: '',
+      payroll: '',
+      rentMortgage: '',
+      revenue: '',
+      softwarePhone: '',
+      taxReserveRate: '35',
+      tolls: '',
+      utilities: '',
+      vehicleCount: '',
+    })
   }
 
   async function handleTankSubmit(event) {
@@ -17787,6 +17900,102 @@ function ManagementControlWorkspace({
             body="Vygo deve dire quanto ogni mezzo rende, consuma, costa e quando sta diventando un problema economico."
             items={['Registra ricavi e costi ricorrenti aziendali.', 'Carica cisterna e scarichi gasolio con km mezzo.', 'Controlla consumo per targa e anomalie rispetto alla media.']}
           />
+
+          <section className="panel company-profit-simulator" aria-label="Simulatore utile azienda">
+            <div className="company-profit-head">
+              <div>
+                <p className="overline">Controllo direzionale</p>
+                <h3>Simulatore utile/perdita azienda</h3>
+                <span>Usa i dati gia registrati nel mese oppure modifica i campi per simulare fatturato, costi fissi, struttura, mezzi e tasse.</span>
+              </div>
+              <button className="secondary-button compact-button" onClick={resetProfitSimulator} type="button">
+                Riprendi dati Vygo
+              </button>
+            </div>
+
+            <div className="company-profit-grid">
+              <label className="company-profit-primary-field">
+                <span>Fatturato / ricavi mese</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateProfitSimulator('revenue', event.target.value)}
+                  placeholder={formatMoneyInput(data.revenueCents) || '0'}
+                  value={profitSimulator.revenue}
+                />
+              </label>
+              <label>
+                <span>Numero mezzi</span>
+                <input
+                  inputMode="numeric"
+                  min="1"
+                  onChange={(event) => updateProfitSimulator('vehicleCount', event.target.value)}
+                  placeholder={String(activeVehicleCount || 1)}
+                  type="number"
+                  value={profitSimulator.vehicleCount}
+                />
+              </label>
+              <label>
+                <span>Riserva tasse %</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateProfitSimulator('taxReserveRate', event.target.value)}
+                  value={profitSimulator.taxReserveRate}
+                />
+              </label>
+            </div>
+
+            <div className="company-profit-cost-grid">
+              {simulatorExpenseRows.map((row) => (
+                <label key={row.field}>
+                  <span>{row.label}</span>
+                  <input
+                    inputMode="decimal"
+                    onChange={(event) => updateProfitSimulator(row.field, event.target.value)}
+                    placeholder={formatMoneyInput(row.cents) || '0'}
+                    value={profitSimulator[row.field]}
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div className="company-profit-results">
+              <article>
+                <span>Totale costi mese</span>
+                <strong>{formatMoneyCents(simulatorTotalExpensesCents, defaultCurrency)}</strong>
+                <small>tutti i costi inseriti</small>
+              </article>
+              <article className={simulatorMarginBeforeTaxCents >= 0 ? 'is-positive' : 'is-negative'}>
+                <span>Margine operativo</span>
+                <strong>{formatMoneyCents(simulatorMarginBeforeTaxCents, defaultCurrency)}</strong>
+                <small>{simulatorMarginPercent}% sul fatturato</small>
+              </article>
+              <article className={simulatorNetCents >= 0 ? 'is-positive' : 'is-negative'}>
+                <span>Risultato netto prudente</span>
+                <strong>{formatMoneyCents(simulatorNetCents, defaultCurrency)}</strong>
+                <small>{formatMoneyCents(simulatorTaxReserveCents, defaultCurrency)} accantonamento tasse</small>
+              </article>
+              <article>
+                <span>Costo medio per mezzo</span>
+                <strong>{formatMoneyCents(simulatorCostPerVehicleCents, defaultCurrency)}</strong>
+                <small>{simulatorVehicleCount} mezzi conteggiati</small>
+              </article>
+              <article>
+                <span>Ricavo medio per mezzo</span>
+                <strong>{formatMoneyCents(simulatorRevenuePerVehicleCents, defaultCurrency)}</strong>
+                <small>fatturato diviso flotta</small>
+              </article>
+              <article className={simulatorMissingRevenueCents ? 'is-warning' : 'is-positive'}>
+                <span>Fatturato per pareggio</span>
+                <strong>{simulatorMissingRevenueCents ? formatMoneyCents(simulatorMissingRevenueCents, defaultCurrency) : 'OK'}</strong>
+                <small>{formatMoneyCents(simulatorDailyBreakEvenCents, defaultCurrency)} al giorno su 26 giorni</small>
+              </article>
+            </div>
+
+            <div className={simulatorNetCents >= 0 ? 'company-profit-verdict is-positive' : 'company-profit-verdict is-negative'}>
+              <strong>{simulatorVerdict}</strong>
+              <span>Costo piu pesante: {simulatorBiggestExpense.label} · {formatMoneyCents(simulatorBiggestExpense.cents, defaultCurrency)}.</span>
+            </div>
+          </section>
         </>
       ) : null}
 

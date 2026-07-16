@@ -6980,6 +6980,175 @@ body:has(.app-shell) {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+.company-profit-simulator {
+  display: grid;
+  gap: 12px;
+  border: 1px solid rgba(19, 197, 223, 0.38);
+  background:
+    radial-gradient(circle at 12% 14%, rgba(19, 197, 223, 0.18), transparent 32%),
+    linear-gradient(135deg, #ffffff 0%, #f1fbfd 100%);
+  padding: 14px;
+}
+
+.company-profit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.company-profit-head h3,
+.company-profit-head p {
+  margin: 0;
+}
+
+.company-profit-head h3 {
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.company-profit-head span {
+  display: block;
+  max-width: 850px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 740;
+  line-height: 1.35;
+}
+
+.company-profit-grid,
+.company-profit-cost-grid,
+.company-profit-results {
+  display: grid;
+  gap: 8px;
+}
+
+.company-profit-grid {
+  grid-template-columns: minmax(220px, 1.2fr) minmax(120px, 0.45fr) minmax(120px, 0.45fr);
+}
+
+.company-profit-cost-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.company-profit-grid label,
+.company-profit-cost-grid label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.company-profit-grid label span,
+.company-profit-cost-grid label span {
+  overflow: hidden;
+  color: #475569;
+  font-size: 0.68rem;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.company-profit-grid input,
+.company-profit-cost-grid input {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 880;
+  padding: 0 10px;
+}
+
+.company-profit-primary-field input {
+  border-color: rgba(19, 197, 223, 0.7);
+  background: #ecfeff;
+}
+
+.company-profit-results {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.company-profit-results article {
+  display: grid;
+  gap: 4px;
+  min-height: 76px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 9px;
+}
+
+.company-profit-results article.is-positive {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+.company-profit-results article.is-negative {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.company-profit-results article.is-warning {
+  border-color: #fed7aa;
+  background: #fff7ed;
+}
+
+.company-profit-results span {
+  color: #475569;
+  font-size: 0.66rem;
+  font-weight: 860;
+  line-height: 1.2;
+}
+
+.company-profit-results strong {
+  color: var(--ink);
+  font-size: 0.94rem;
+  line-height: 1.08;
+}
+
+.company-profit-results small {
+  color: #64748b;
+  font-size: 0.62rem;
+  font-weight: 740;
+  line-height: 1.18;
+}
+
+.company-profit-verdict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.company-profit-verdict.is-positive {
+  background: #ecfdf5;
+  color: #166534;
+}
+
+.company-profit-verdict.is-negative {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.company-profit-verdict strong {
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.company-profit-verdict span {
+  color: inherit;
+  font-size: 0.74rem;
+  font-weight: 820;
+  opacity: 0.82;
+  text-align: right;
+}
+
 .management-form-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
@@ -15910,6 +16079,9 @@ body:has(.app-shell) {
   .admin-simulator-grid,
   .admin-simulator-results,
   .admin-kpi-grid,
+  .company-profit-cost-grid,
+  .company-profit-grid,
+  .company-profit-results,
   .management-form-grid,
   .management-grid,
   .cost-insight-grid,
@@ -16097,6 +16269,9 @@ body:has(.app-shell) {
 
   .billing-plan-grid,
   .billing-form-grid,
+  .company-profit-cost-grid,
+  .company-profit-grid,
+  .company-profit-results,
   .management-kpi-grid,
   .cost-insight-grid,
   .cost-home-metrics,
@@ -16403,6 +16578,9 @@ body:has(.app-shell) {
   .tariff-grid,
   .tariff-summary-grid,
   .tariff-form-grid,
+  .company-profit-cost-grid,
+  .company-profit-grid,
+  .company-profit-results,
   .management-form-grid,
   .management-grid,
   .management-kpi-grid,
@@ -16449,6 +16627,8 @@ body:has(.app-shell) {
   .tariff-hero-panel,
   .savings-radar-hero,
   .management-hero-panel,
+  .company-profit-head,
+  .company-profit-verdict,
   .daily-hero-panel,
   .strategic-hero-panel,
   .admin-economy-head,
