@@ -79,6 +79,8 @@ import {
   createFuelMovementRecord as createSupabaseFuelMovement,
   createFuelSupplierRecord as createSupabaseFuelSupplier,
   createFuelTankRecord as createSupabaseFuelTank,
+  createTransportCustomerRecord as createSupabaseTransportCustomer,
+  createTripQuoteRecord as createSupabaseTripQuote,
   fetchCompanyAssets,
   createChatMessageRecord as createSupabaseChatMessage,
   createTeamChatMessageRecord as createSupabaseTeamChatMessage,
@@ -108,6 +110,8 @@ import {
   fetchCompanyFuelMovements,
   fetchCompanyFuelSuppliers,
   fetchCompanyFuelTanks,
+  fetchCompanyTransportCustomers,
+  fetchCompanyTripQuotes,
   fetchCompanyAnnouncements,
   fetchCompanyAnnouncementReadReceipts,
   fetchCompanyInvoices,
@@ -6963,6 +6967,8 @@ function App() {
   const [fuelMovementRecords, setFuelMovementRecords] = useState([])
   const [fuelSupplierRecords, setFuelSupplierRecords] = useState([])
   const [businessEntryRecords, setBusinessEntryRecords] = useState([])
+  const [transportCustomerRecords, setTransportCustomerRecords] = useState([])
+  const [tripQuoteRecords, setTripQuoteRecords] = useState([])
   const [announcementRecords, setAnnouncementRecords] = useState([])
   const [announcementReadRecords, setAnnouncementReadRecords] = useState([])
   const [companyInvoiceRecords, setCompanyInvoiceRecords] = useState([])
@@ -7245,6 +7251,8 @@ function App() {
     setFuelTankRecords([])
     setFuelMovementRecords([])
     setBusinessEntryRecords([])
+    setTransportCustomerRecords([])
+    setTripQuoteRecords([])
     setAnnouncementRecords([])
     setCompanyInvoiceRecords([])
     setCompanyStorageSummary(emptyCompanyStorageSummary)
@@ -7282,6 +7290,8 @@ function App() {
     setFuelTankRecords([])
     setFuelMovementRecords([])
     setBusinessEntryRecords([])
+    setTransportCustomerRecords([])
+    setTripQuoteRecords([])
     setAnnouncementRecords([])
     setChatThreadRecords([])
     setChatMessageRecords([])
@@ -7306,6 +7316,8 @@ function App() {
     setFuelTankRecords([])
     setFuelMovementRecords([])
     setBusinessEntryRecords([])
+    setTransportCustomerRecords([])
+    setTripQuoteRecords([])
     setAnnouncementRecords([])
     setChatThreadRecords([])
     setChatMessageRecords([])
@@ -7880,6 +7892,8 @@ function App() {
         fuelMovementsResult,
         fuelSuppliersResult,
         businessEntriesResult,
+        transportCustomersResult,
+        tripQuotesResult,
         announcementsResult,
         checksResult,
         faultsResult,
@@ -7902,6 +7916,8 @@ function App() {
         fetchCompanyFuelMovements(companyId),
         fetchCompanyFuelSuppliers(companyId),
         fetchCompanyBusinessEntries(companyId),
+        fetchCompanyTransportCustomers(companyId),
+        fetchCompanyTripQuotes(companyId),
         fetchCompanyAnnouncements(companyId),
         fetchVehicleChecks(companyId),
         fetchFaultReports(companyId),
@@ -7936,6 +7952,8 @@ function App() {
       if (fuelMovementsResult.data) setFuelMovementRecords(fuelMovementsResult.data)
       if (fuelSuppliersResult.data) setFuelSupplierRecords(fuelSuppliersResult.data)
       if (businessEntriesResult.data) setBusinessEntryRecords(businessEntriesResult.data)
+      if (transportCustomersResult.data) setTransportCustomerRecords(transportCustomersResult.data)
+      if (tripQuotesResult.data) setTripQuoteRecords(tripQuotesResult.data)
       if (announcementsResult.data) {
         setAnnouncementRecords(announcementsResult.data)
         const readsResult = await fetchCompanyAnnouncementReadReceipts(
@@ -9121,6 +9139,95 @@ function App() {
     setBusinessEntryRecords((currentEntries) => [localEntry, ...currentEntries])
     setOperationsSyncStatus('Voce economica aggiunta su questo dispositivo.')
     return localEntry
+  }
+
+  async function addTransportCustomerRecord(customer) {
+    if (!canUseCurrentPlanFeature('costCenter')) {
+      setOperationsSyncStatus('Anagrafica clienti non disponibile con lo stato attuale dell azienda.')
+      return false
+    }
+
+    const cleanCustomer = {
+      ...customer,
+      name: customer.name?.trim() || '',
+      status: customer.status || 'active',
+    }
+
+    if (!cleanCustomer.name) {
+      setOperationsSyncStatus('Inserisci il nome del cliente.')
+      return false
+    }
+
+    if (hasCompanyDataConnection && session?.role === 'company') {
+      setOperationsSyncStatus('Salvataggio cliente...')
+      const result = await createSupabaseTransportCustomer(cleanCustomer, activeCompanyId)
+
+      if (result.error) {
+        setOperationsSyncStatus(`Cliente non salvato: ${result.error.message}`)
+        return false
+      }
+
+      setTransportCustomerRecords((currentCustomers) => [result.data, ...currentCustomers].sort((a, b) => a.name.localeCompare(b.name)))
+      setOperationsSyncStatus('Cliente salvato.')
+      return result.data
+    }
+
+    const localCustomer = {
+      ...cleanCustomer,
+      companyId: activeCompanyId,
+      createdAt: new Date().toISOString(),
+      id: `customer-${Date.now()}`,
+      updatedAt: new Date().toISOString(),
+    }
+
+    setTransportCustomerRecords((currentCustomers) => [localCustomer, ...currentCustomers].sort((a, b) => a.name.localeCompare(b.name)))
+    setOperationsSyncStatus('Cliente aggiunto su questo dispositivo.')
+    return localCustomer
+  }
+
+  async function addTripQuoteRecord(trip) {
+    if (!canUseCurrentPlanFeature('costCenter')) {
+      setOperationsSyncStatus('Viaggi e preventivi non disponibili con lo stato attuale dell azienda.')
+      return false
+    }
+
+    const cleanTrip = {
+      ...trip,
+      currency: trip.currency || getDefaultCurrency(language),
+      occurredAt: trip.occurredAt || new Date().toISOString().slice(0, 10),
+      status: trip.status || 'quote',
+    }
+
+    if (!cleanTrip.title?.trim()) {
+      setOperationsSyncStatus('Inserisci un titolo per il viaggio.')
+      return false
+    }
+
+    if (hasCompanyDataConnection && session?.role === 'company') {
+      setOperationsSyncStatus('Salvataggio viaggio...')
+      const result = await createSupabaseTripQuote(cleanTrip, activeCompanyId)
+
+      if (result.error) {
+        setOperationsSyncStatus(`Viaggio non salvato: ${result.error.message}`)
+        return false
+      }
+
+      setTripQuoteRecords((currentTrips) => [result.data, ...currentTrips])
+      setOperationsSyncStatus('Viaggio salvato.')
+      return result.data
+    }
+
+    const localTrip = {
+      ...cleanTrip,
+      companyId: activeCompanyId,
+      createdAt: new Date().toISOString(),
+      id: `trip-quote-${Date.now()}`,
+      updatedAt: new Date().toISOString(),
+    }
+
+    setTripQuoteRecords((currentTrips) => [localTrip, ...currentTrips])
+    setOperationsSyncStatus('Viaggio aggiunto su questo dispositivo.')
+    return localTrip
   }
 
   async function addAnnouncementRecord(announcement) {
@@ -11414,7 +11521,11 @@ function App() {
               onCreateFuelMovement={addFuelMovementRecord}
               onCreateFuelSupplier={addFuelSupplierRecord}
               onCreateFuelTank={addFuelTankRecord}
+              onCreateTransportCustomer={addTransportCustomerRecord}
+              onCreateTripQuote={addTripQuoteRecord}
               personRecords={personRecords}
+              transportCustomerRecords={transportCustomerRecords}
+              tripQuoteRecords={tripQuoteRecords}
               vehicleRecords={vehicleRecords}
             />
           ) : (
@@ -11439,7 +11550,11 @@ function App() {
               onCreateFuelMovement={addFuelMovementRecord}
               onCreateFuelSupplier={addFuelSupplierRecord}
               onCreateFuelTank={addFuelTankRecord}
+              onCreateTransportCustomer={addTransportCustomerRecord}
+              onCreateTripQuote={addTripQuoteRecord}
               personRecords={personRecords}
+              transportCustomerRecords={transportCustomerRecords}
+              tripQuoteRecords={tripQuoteRecords}
               vehicleRecords={vehicleRecords}
             />
           ) : (
@@ -17379,6 +17494,14 @@ const businessCategoryOptions = [
   { label: 'Altro', value: 'other' },
 ]
 
+const tripQuoteStatusLabels = {
+  archived: 'Archiviato',
+  completed: 'Eseguito',
+  confirmed: 'Confermato',
+  lost: 'Perso',
+  quote: 'Preventivo',
+}
+
 function applyFuelMovementToTankSnapshot(tanks = [], movement = {}) {
   if (!movement.tankId) return tanks
 
@@ -17593,7 +17716,11 @@ function ManagementControlWorkspace({
   onCreateFuelMovement,
   onCreateFuelSupplier,
   onCreateFuelTank,
+  onCreateTransportCustomer,
+  onCreateTripQuote,
   personRecords = [],
+  transportCustomerRecords = [],
+  tripQuoteRecords = [],
   vehicleRecords = [],
 }) {
   const { language } = useI18n()
@@ -17640,6 +17767,23 @@ function ManagementControlWorkspace({
     recurring: false,
     title: '',
     vehicleId: '',
+  })
+  const [customerForm, setCustomerForm] = useState({
+    address: '',
+    contactName: '',
+    email: '',
+    name: '',
+    notes: '',
+    phone: '',
+    vatNumber: '',
+  })
+  const [tripArchiveForm, setTripArchiveForm] = useState({
+    customerId: '',
+    customerName: '',
+    notes: '',
+    occurredAt: getDateInputToday(),
+    status: 'quote',
+    title: '',
   })
   const [profitSimulator, setProfitSimulator] = useState({
     accountantBank: '',
@@ -17821,6 +17965,8 @@ function ManagementControlWorkspace({
   const tripCostPerKmCents = tripCalculatedKm ? Math.round(tripTotalCostCents / tripCalculatedKm) : 0
   const tripSalePerKmCents = tripCalculatedKm ? Math.round(tripSalePriceCents / tripCalculatedKm) : 0
   const tripMarginPerKmCents = tripCalculatedKm ? Math.round(tripMarginCents / tripCalculatedKm) : 0
+  const selectedTripCustomer = transportCustomerRecords.find((customer) => customer.id === tripArchiveForm.customerId)
+  const tripArchiveCustomerName = selectedTripCustomer?.name || tripArchiveForm.customerName.trim()
   const tripVerdictTone = !tripSalePriceCents ? 'warning' : tripMarginCents < 0 || tripUnderTargetCents ? 'danger' : 'success'
   const tripVerdict = !tripSalePriceCents
     ? 'Inserisci il prezzo venduto per capire se il viaggio regge.'
@@ -17830,6 +17976,35 @@ function ManagementControlWorkspace({
         ? `Prezzo sotto target: dovresti alzare di almeno ${formatMoneyCents(tripUnderTargetCents, defaultCurrency)}.`
         : `Viaggio sano: margine ${formatMoneyCents(tripMarginCents, defaultCurrency)} pari al ${tripMarginPercent}%.`
   const biggestTripCost = tripCostRows.reduce((biggest, row) => (row.cents > biggest.cents ? row : biggest), { cents: 0, label: 'Nessun costo' })
+  const monthStart = getFaultCostPeriodStart('month')
+  const currentMonthTripQuotes = tripQuoteRecords.filter((trip) => new Date(trip.occurredAt || trip.createdAt) >= monthStart)
+  const customerReportRows = Array.from(currentMonthTripQuotes.reduce((rows, trip) => {
+    const key = trip.customerId || `name:${trip.customerName || 'Cliente non assegnato'}`
+    const current = rows.get(key) ?? {
+      calculatedKm: 0,
+      costCents: 0,
+      customerId: trip.customerId || '',
+      customerName: trip.customerName || transportCustomerRecords.find((customer) => customer.id === trip.customerId)?.name || 'Cliente non assegnato',
+      lastAt: trip.occurredAt || trip.createdAt,
+      marginCents: 0,
+      revenueCents: 0,
+      tripCount: 0,
+    }
+    const nextLastAt = new Date(trip.occurredAt || trip.createdAt) > new Date(current.lastAt) ? trip.occurredAt || trip.createdAt : current.lastAt
+    rows.set(key, {
+      ...current,
+      calculatedKm: current.calculatedKm + Number(trip.calculatedKm ?? 0),
+      costCents: current.costCents + Number(trip.totalCostCents ?? 0),
+      lastAt: nextLastAt,
+      marginCents: current.marginCents + Number(trip.marginCents ?? 0),
+      revenueCents: current.revenueCents + Number(trip.totalSalePriceCents ?? 0),
+      tripCount: current.tripCount + 1,
+    })
+    return rows
+  }, new Map()).values()).sort((first, second) => second.revenueCents - first.revenueCents)
+  const monthlyTripRevenueCents = customerReportRows.reduce((total, row) => total + row.revenueCents, 0)
+  const monthlyTripMarginCents = customerReportRows.reduce((total, row) => total + row.marginCents, 0)
+  const monthlyTripCount = currentMonthTripQuotes.length
 
   function updateTankForm(field, value) {
     setTankForm((currentForm) => ({ ...currentForm, [field]: value }))
@@ -17845,6 +18020,14 @@ function ManagementControlWorkspace({
 
   function updateBusinessForm(field, value) {
     setBusinessForm((currentForm) => ({ ...currentForm, [field]: value }))
+  }
+
+  function updateCustomerForm(field, value) {
+    setCustomerForm((currentForm) => ({ ...currentForm, [field]: value }))
+  }
+
+  function updateTripArchiveForm(field, value) {
+    setTripArchiveForm((currentForm) => ({ ...currentForm, [field]: value }))
   }
 
   function updateProfitSimulator(field, value) {
@@ -17894,6 +18077,92 @@ function ManagementControlWorkspace({
       targetMarginPercent: '20',
       tolls: '',
     })
+  }
+
+  async function handleCustomerSubmit(event) {
+    event.preventDefault()
+
+    if (!customerForm.name.trim()) {
+      setStatus('Inserisci il nome del cliente.')
+      return
+    }
+
+    const result = await onCreateTransportCustomer?.({
+      ...customerForm,
+      status: 'active',
+    })
+
+    if (result) {
+      setCustomerForm({
+        address: '',
+        contactName: '',
+        email: '',
+        name: '',
+        notes: '',
+        phone: '',
+        vatNumber: '',
+      })
+      setTripArchiveForm((currentForm) => ({ ...currentForm, customerId: result.id, customerName: '' }))
+      setStatus('Cliente salvato.')
+    }
+  }
+
+  async function handleTripQuoteSubmit(event) {
+    event.preventDefault()
+
+    if (!tripCalculatedKm || !tripSalePriceCents) {
+      setStatus('Inserisci almeno km e prezzo venduto prima di salvare il viaggio.')
+      return
+    }
+
+    if (!tripArchiveCustomerName) {
+      setStatus('Seleziona un cliente o scrivi il nome cliente.')
+      return
+    }
+
+    const result = await onCreateTripQuote?.({
+      calculatedKm: tripCalculatedKm,
+      currency: defaultCurrency,
+      customerId: tripArchiveForm.customerId,
+      customerName: tripArchiveCustomerName,
+      driverCostCents: tripDriverCostCents,
+      driverHours: tripDriverHours,
+      extraCostCents: parseMoneyToCents(tripMarginForm.extraCost),
+      fixedCostShareCents: tripFixedCostShareCents,
+      fuelCostCents: tripFuelCostCents,
+      fuelLiters: tripFuelLiters,
+      fuelPriceCents: tripFuelPriceCents,
+      kmPerLiter: tripKmPerLiter,
+      marginCents: tripMarginCents,
+      marginPercent: tripMarginPercent,
+      notes: tripArchiveForm.notes,
+      occurredAt: tripArchiveForm.occurredAt,
+      outboundKm: tripKm,
+      outboundSalePriceCents: tripOutboundSalePriceCents,
+      returnKm: tripIsRoundTrip ? tripReturnKm : 0,
+      returnSalePriceCents: tripIsRoundTrip ? tripReturnSalePriceCents : 0,
+      routeMode: tripRouteMode,
+      serviceHours: tripServiceHours,
+      status: tripArchiveForm.status,
+      subcontractorCostCents: parseMoneyToCents(tripMarginForm.subcontractorCost),
+      targetMarginPercent: parseDecimalInput(tripMarginForm.targetMarginPercent),
+      title: tripArchiveForm.title || `Viaggio ${tripArchiveCustomerName}`,
+      tollsCents: parseMoneyToCents(tripMarginForm.tolls),
+      totalCostCents: tripTotalCostCents,
+      totalSalePriceCents: tripSalePriceCents,
+    })
+
+    if (result) {
+      setTripArchiveForm({
+        customerId: result.customerId || tripArchiveForm.customerId,
+        customerName: '',
+        notes: '',
+        occurredAt: getDateInputToday(),
+        status: 'quote',
+        title: '',
+      })
+      setStatus('Viaggio salvato nello storico clienti.')
+    }
   }
 
   async function handleTankSubmit(event) {
@@ -18368,6 +18637,55 @@ function ManagementControlWorkspace({
               <span>Metodo: prezzo venduto meno gasolio, ore stimate a 80 km/h, pedaggi, sub-vettore, quota fissi e rischio.</span>
             </div>
 
+            <form className="trip-archive-panel" onSubmit={handleTripQuoteSubmit}>
+              <div>
+                <strong>Salva nel cliente</strong>
+                <span>Archivia questo calcolo come preventivo o viaggio, così entra nel report mensile clienti.</span>
+              </div>
+              <label>
+                Cliente
+                <select value={tripArchiveForm.customerId} onChange={(event) => {
+                  updateTripArchiveForm('customerId', event.target.value)
+                  if (event.target.value) updateTripArchiveForm('customerName', '')
+                }}>
+                  <option value="">Cliente libero</option>
+                  {transportCustomerRecords.map((customer) => (
+                    <option key={customer.id} value={customer.id}>{customer.name}</option>
+                  ))}
+                </select>
+              </label>
+              {!tripArchiveForm.customerId ? (
+                <label>
+                  Nome cliente
+                  <input value={tripArchiveForm.customerName} onChange={(event) => updateTripArchiveForm('customerName', event.target.value)} placeholder="Es. Rossi Trasporti Srl" />
+                </label>
+              ) : null}
+              <label>
+                Titolo
+                <input value={tripArchiveForm.title} onChange={(event) => updateTripArchiveForm('title', event.target.value)} placeholder="Es. Milano - Roma espresso" />
+              </label>
+              <label>
+                Data
+                <input type="date" value={tripArchiveForm.occurredAt} onChange={(event) => updateTripArchiveForm('occurredAt', event.target.value)} />
+              </label>
+              <label>
+                Stato
+                <select value={tripArchiveForm.status} onChange={(event) => updateTripArchiveForm('status', event.target.value)}>
+                  <option value="quote">Preventivo</option>
+                  <option value="confirmed">Confermato</option>
+                  <option value="completed">Eseguito</option>
+                  <option value="lost">Perso</option>
+                </select>
+              </label>
+              <label className="trip-archive-notes">
+                Note
+                <input value={tripArchiveForm.notes} onChange={(event) => updateTripArchiveForm('notes', event.target.value)} placeholder="Dettagli cliente, tratta, condizioni" />
+              </label>
+              <button className="primary-button compact-button" type="submit">
+                <Save size={15} /> Salva viaggio
+              </button>
+            </form>
+
             <div className="trip-margin-breakdown">
               {tripCostRows.filter((row) => row.cents > 0).map((row) => (
                 <span key={row.field}>
@@ -18406,6 +18724,18 @@ function ManagementControlWorkspace({
           <label>Email<input value={supplierForm.email} onChange={(event) => updateSupplierForm('email', event.target.value)} placeholder="Opzionale" /></label>
           <label className="management-form-wide">Note trattativa<textarea value={supplierForm.notes} onChange={(event) => updateSupplierForm('notes', event.target.value)} placeholder="Sconto, condizioni, giorni consegna..." /></label>
           <button className="primary-button full-button" type="submit"><Save size={16} /> Salva fornitore</button>
+        </form>
+
+        <form className="panel management-form-card" onSubmit={handleCustomerSubmit}>
+          <StrategicSectionTitle icon={Users} overline="Clienti" title="Nuovo cliente trasporto" />
+          <label>Ragione sociale<input value={customerForm.name} onChange={(event) => updateCustomerForm('name', event.target.value)} placeholder="Es. Rossi Logistica Srl" /></label>
+          <label>Partita IVA<input value={customerForm.vatNumber} onChange={(event) => updateCustomerForm('vatNumber', event.target.value)} placeholder="Opzionale" /></label>
+          <label>Referente<input value={customerForm.contactName} onChange={(event) => updateCustomerForm('contactName', event.target.value)} placeholder="Opzionale" /></label>
+          <label>Telefono<input value={customerForm.phone} onChange={(event) => updateCustomerForm('phone', event.target.value)} placeholder="Opzionale" /></label>
+          <label>Email<input value={customerForm.email} onChange={(event) => updateCustomerForm('email', event.target.value)} placeholder="Opzionale" /></label>
+          <label>Indirizzo<input value={customerForm.address} onChange={(event) => updateCustomerForm('address', event.target.value)} placeholder="Sede o stabilimento" /></label>
+          <label className="management-form-wide">Note cliente<textarea value={customerForm.notes} onChange={(event) => updateCustomerForm('notes', event.target.value)} placeholder="Accordi, fasce orarie, referente operativo..." /></label>
+          <button className="primary-button full-button" type="submit"><Save size={16} /> Salva cliente</button>
         </form>
 
         <form className="panel management-form-card" onSubmit={handleFuelSubmit}>
@@ -18478,6 +18808,64 @@ function ManagementControlWorkspace({
       </div> : null}
 
       {!entryMode ? <div className="management-grid">
+        <section className="panel management-panel">
+          <StrategicSectionTitle icon={Users} overline="Anagrafica" title="Clienti trasporto" />
+          <div className="management-client-summary">
+            <span><small>Clienti attivi</small><strong>{transportCustomerRecords.length}</strong></span>
+            <span><small>Viaggi mese</small><strong>{monthlyTripCount}</strong></span>
+            <span><small>Margine mese</small><strong>{formatMoneyCents(monthlyTripMarginCents, defaultCurrency)}</strong></span>
+          </div>
+          <div className="management-list">
+            {transportCustomerRecords.slice(0, 8).map((customer) => (
+              <article className="strategic-row tone-info" key={customer.id}>
+                <div>
+                  <strong>{customer.name}</strong>
+                  <small>{customer.contactName || customer.phone || customer.email || customer.vatNumber || 'Dati cliente da completare'}</small>
+                </div>
+                <b>{customer.status === 'paused' ? 'Sospeso' : 'Attivo'}</b>
+              </article>
+            ))}
+            {!transportCustomerRecords.length && <StrategicEmptyLine label="Vai su Aggiungi e crea il primo cliente per collegare preventivi e viaggi." />}
+          </div>
+        </section>
+
+        <section className="panel management-panel">
+          <StrategicSectionTitle icon={Calculator} overline="Report clienti" title="Viaggi e margini del mese" />
+          <div className="management-client-summary">
+            <span><small>Venduto mese</small><strong>{formatMoneyCents(monthlyTripRevenueCents, defaultCurrency)}</strong></span>
+            <span><small>Clienti serviti</small><strong>{customerReportRows.length}</strong></span>
+            <span><small>Margine medio</small><strong>{monthlyTripRevenueCents ? `${Math.round((monthlyTripMarginCents / monthlyTripRevenueCents) * 100)}%` : '0%'}</strong></span>
+          </div>
+          <div className="management-list">
+            {customerReportRows.slice(0, 8).map((row) => (
+              <article className={`strategic-row tone-${row.marginCents >= 0 ? 'success' : 'danger'}`} key={row.customerId || row.customerName}>
+                <div>
+                  <strong>{row.customerName}</strong>
+                  <small>{row.tripCount} viaggi · {Math.round(row.calculatedKm).toLocaleString('it-IT')} km · ultimo {formatDate(row.lastAt)}</small>
+                </div>
+                <b>{formatMoneyCents(row.marginCents, defaultCurrency)}</b>
+              </article>
+            ))}
+            {!customerReportRows.length && <StrategicEmptyLine label="Salva un viaggio dal calcolatore per vedere il report mensile per cliente." />}
+          </div>
+        </section>
+
+        <section className="panel management-panel">
+          <StrategicSectionTitle icon={FileText} overline="Archivio" title="Preventivi e viaggi salvati" />
+          <div className="management-list">
+            {tripQuoteRecords.slice(0, 8).map((trip) => (
+              <article className={`strategic-row tone-${Number(trip.marginCents ?? 0) >= 0 ? 'info' : 'danger'}`} key={trip.id}>
+                <div>
+                  <strong>{trip.title}</strong>
+                  <small>{trip.customerName || 'Cliente non assegnato'} · {tripQuoteStatusLabels[trip.status] ?? trip.status} · {Math.round(Number(trip.calculatedKm ?? 0)).toLocaleString('it-IT')} km</small>
+                </div>
+                <b>{formatMoneyCents(trip.marginCents, defaultCurrency)}</b>
+              </article>
+            ))}
+            {!tripQuoteRecords.length && <StrategicEmptyLine label="I preventivi e viaggi salvati dal calcolatore appariranno qui." />}
+          </div>
+        </section>
+
         <section className="panel management-panel">
           <StrategicSectionTitle icon={Fuel} overline="Giacenza" title="Cisterne e soglie" />
           <div className="management-list">

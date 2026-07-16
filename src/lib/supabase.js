@@ -349,6 +349,62 @@ function mapBusinessEntry(row = {}) {
   }
 }
 
+function mapTransportCustomer(row = {}) {
+  return {
+    address: row.address ?? '',
+    companyId: row.company_id ?? '',
+    contactName: row.contact_name ?? '',
+    createdAt: row.created_at ?? '',
+    email: row.email ?? '',
+    id: row.id,
+    name: row.name ?? 'Cliente',
+    notes: row.notes ?? '',
+    phone: row.phone ?? '',
+    status: row.status ?? 'active',
+    updatedAt: row.updated_at ?? '',
+    vatNumber: row.vat_number ?? '',
+  }
+}
+
+function mapTripQuote(row = {}) {
+  return {
+    calculatedKm: Number(row.calculated_km ?? 0),
+    companyId: row.company_id ?? '',
+    createdAt: row.created_at ?? '',
+    currency: row.currency ?? 'EUR',
+    customerId: row.customer_id ?? '',
+    customerName: row.customer_name ?? '',
+    driverCostCents: Number(row.driver_cost_cents ?? 0),
+    driverHours: Number(row.driver_hours ?? 0),
+    extraCostCents: Number(row.extra_cost_cents ?? 0),
+    fixedCostShareCents: Number(row.fixed_cost_share_cents ?? 0),
+    fuelCostCents: Number(row.fuel_cost_cents ?? 0),
+    fuelLiters: Number(row.fuel_liters ?? 0),
+    fuelPriceCents: Number(row.fuel_price_cents ?? 0),
+    id: row.id,
+    kmPerLiter: Number(row.km_per_liter ?? 0),
+    marginCents: Number(row.margin_cents ?? 0),
+    marginPercent: Number(row.margin_percent ?? 0),
+    notes: row.notes ?? '',
+    occurredAt: row.occurred_at ?? '',
+    outboundKm: Number(row.outbound_km ?? 0),
+    outboundSalePriceCents: Number(row.outbound_sale_price_cents ?? 0),
+    quoteCode: row.quote_code ?? '',
+    returnKm: Number(row.return_km ?? 0),
+    returnSalePriceCents: Number(row.return_sale_price_cents ?? 0),
+    routeMode: row.route_mode ?? 'outbound',
+    serviceHours: Number(row.service_hours ?? 0),
+    status: row.status ?? 'quote',
+    subcontractorCostCents: Number(row.subcontractor_cost_cents ?? 0),
+    targetMarginPercent: Number(row.target_margin_percent ?? 0),
+    title: row.title ?? 'Viaggio',
+    tollsCents: Number(row.tolls_cents ?? 0),
+    totalCostCents: Number(row.total_cost_cents ?? 0),
+    totalSalePriceCents: Number(row.total_sale_price_cents ?? 0),
+    updatedAt: row.updated_at ?? '',
+  }
+}
+
 function mapDeliveryPod(row = {}) {
   return {
     code: row.code ?? '',
@@ -850,6 +906,58 @@ const businessEntrySelectColumns = `
   driver_id,
   counterparty,
   recurring,
+  notes,
+  created_at,
+  updated_at
+`
+
+const transportCustomerSelectColumns = `
+  id,
+  company_id,
+  name,
+  vat_number,
+  contact_name,
+  phone,
+  email,
+  address,
+  notes,
+  status,
+  created_at,
+  updated_at
+`
+
+const tripQuoteSelectColumns = `
+  id,
+  company_id,
+  customer_id,
+  customer_name,
+  quote_code,
+  title,
+  status,
+  route_mode,
+  outbound_km,
+  return_km,
+  calculated_km,
+  outbound_sale_price_cents,
+  return_sale_price_cents,
+  total_sale_price_cents,
+  currency,
+  fuel_liters,
+  fuel_cost_cents,
+  fuel_price_cents,
+  km_per_liter,
+  driver_hours,
+  driver_cost_cents,
+  service_hours,
+  tolls_cents,
+  subcontractor_cost_cents,
+  fixed_cost_share_cents,
+  extra_cost_cents,
+  total_cost_cents,
+  margin_cents,
+  margin_percent,
+  target_margin_percent,
+  occurred_at,
   notes,
   created_at,
   updated_at
@@ -2243,6 +2351,50 @@ export async function fetchCompanyBusinessEntries(companyId = configuredCompanyI
   return { data: data?.map(mapBusinessEntry) ?? [], error }
 }
 
+export async function fetchCompanyTransportCustomers(companyId = configuredCompanyId) {
+  const supabase = await getSupabaseClient()
+
+  if (!supabase || !companyId) {
+    return { data: [], error: null }
+  }
+
+  const { data, error } = await supabase
+    .from('transport_customers')
+    .select(transportCustomerSelectColumns)
+    .eq('company_id', companyId)
+    .neq('status', 'archived')
+    .order('name', { ascending: true })
+    .limit(500)
+
+  if (isMissingWorkforceSchemaError(error)) {
+    return { data: [], error: null, missingSchema: true }
+  }
+
+  return { data: data?.map(mapTransportCustomer) ?? [], error }
+}
+
+export async function fetchCompanyTripQuotes(companyId = configuredCompanyId) {
+  const supabase = await getSupabaseClient()
+
+  if (!supabase || !companyId) {
+    return { data: [], error: null }
+  }
+
+  const { data, error } = await supabase
+    .from('trip_quotes')
+    .select(tripQuoteSelectColumns)
+    .eq('company_id', companyId)
+    .order('occurred_at', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(1000)
+
+  if (isMissingWorkforceSchemaError(error)) {
+    return { data: [], error: null, missingSchema: true }
+  }
+
+  return { data: data?.map(mapTripQuote) ?? [], error }
+}
+
 export async function fetchDeliveryPods(companyId = configuredCompanyId) {
   const supabase = await getSupabaseClient()
 
@@ -3181,6 +3333,102 @@ export async function createBusinessEntryRecord(entry, companyId = configuredCom
   }
 
   return { data: data ? mapBusinessEntry(data) : null, error }
+}
+
+export async function createTransportCustomerRecord(customer, companyId = configuredCompanyId) {
+  const supabase = await getSupabaseClient()
+
+  if (!supabase || !companyId) {
+    return { data: null, error: null }
+  }
+
+  const sessionResult = await supabase.auth.getSession()
+  const payload = {
+    address: customer.address?.trim() || null,
+    company_id: companyId,
+    contact_name: customer.contactName?.trim() || null,
+    created_by_user_id: sessionResult.data?.session?.user?.id ?? null,
+    email: customer.email?.trim() || null,
+    name: customer.name?.trim() || 'Cliente',
+    notes: customer.notes?.trim() || null,
+    phone: customer.phone?.trim() || null,
+    status: customer.status || 'active',
+    vat_number: customer.vatNumber?.trim() || null,
+  }
+
+  const { data, error } = await supabase
+    .from('transport_customers')
+    .insert(payload)
+    .select(transportCustomerSelectColumns)
+    .single()
+
+  if (isMissingWorkforceSchemaError(error)) {
+    return {
+      data: null,
+      error: { message: 'Anagrafica clienti non ancora attiva. Esegui il file SQL 68 e riprova.' },
+    }
+  }
+
+  return { data: data ? mapTransportCustomer(data) : null, error }
+}
+
+export async function createTripQuoteRecord(trip, companyId = configuredCompanyId) {
+  const supabase = await getSupabaseClient()
+
+  if (!supabase || !companyId) {
+    return { data: null, error: null }
+  }
+
+  const sessionResult = await supabase.auth.getSession()
+  const payload = {
+    calculated_km: Number(trip.calculatedKm ?? 0),
+    company_id: companyId,
+    created_by_user_id: sessionResult.data?.session?.user?.id ?? null,
+    currency: trip.currency || 'EUR',
+    customer_id: normalizeOptionalUuid(trip.customerId),
+    customer_name: trip.customerName?.trim() || null,
+    driver_cost_cents: Number(trip.driverCostCents ?? 0),
+    driver_hours: Number(trip.driverHours ?? 0),
+    extra_cost_cents: Number(trip.extraCostCents ?? 0),
+    fixed_cost_share_cents: Number(trip.fixedCostShareCents ?? 0),
+    fuel_cost_cents: Number(trip.fuelCostCents ?? 0),
+    fuel_liters: Number(trip.fuelLiters ?? 0),
+    fuel_price_cents: Number(trip.fuelPriceCents ?? 0),
+    km_per_liter: Number(trip.kmPerLiter ?? 0),
+    margin_cents: Number(trip.marginCents ?? 0),
+    margin_percent: Number(trip.marginPercent ?? 0),
+    notes: trip.notes?.trim() || null,
+    occurred_at: trip.occurredAt || new Date().toISOString().slice(0, 10),
+    outbound_km: Number(trip.outboundKm ?? 0),
+    outbound_sale_price_cents: Number(trip.outboundSalePriceCents ?? 0),
+    quote_code: trip.quoteCode?.trim() || null,
+    return_km: Number(trip.returnKm ?? 0),
+    return_sale_price_cents: Number(trip.returnSalePriceCents ?? 0),
+    route_mode: trip.routeMode || 'outbound',
+    service_hours: Number(trip.serviceHours ?? 0),
+    status: trip.status || 'quote',
+    subcontractor_cost_cents: Number(trip.subcontractorCostCents ?? 0),
+    target_margin_percent: Number(trip.targetMarginPercent ?? 0),
+    title: trip.title?.trim() || 'Viaggio',
+    tolls_cents: Number(trip.tollsCents ?? 0),
+    total_cost_cents: Number(trip.totalCostCents ?? 0),
+    total_sale_price_cents: Number(trip.totalSalePriceCents ?? 0),
+  }
+
+  const { data, error } = await supabase
+    .from('trip_quotes')
+    .insert(payload)
+    .select(tripQuoteSelectColumns)
+    .single()
+
+  if (isMissingWorkforceSchemaError(error)) {
+    return {
+      data: null,
+      error: { message: 'Viaggi e preventivi non ancora attivi. Esegui il file SQL 68 e riprova.' },
+    }
+  }
+
+  return { data: data ? mapTripQuote(data) : null, error }
 }
 
 export async function createDeliveryPodRecord(pod, companyId = configuredCompanyId, proofFile = null) {
