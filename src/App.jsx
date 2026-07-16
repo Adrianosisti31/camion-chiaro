@@ -17335,6 +17335,9 @@ const businessEntryTypeOptions = [
 const businessCategoryOptions = [
   { label: 'Viaggi / servizi', value: 'transport_revenue' },
   { label: 'Cliente / commessa', value: 'customer' },
+  { label: 'Fornitore rete / Pallex', value: 'network_supplier' },
+  { label: 'Sub-vettori', value: 'subcontractors' },
+  { label: 'Servizi esterni operativi', value: 'external_services' },
   { label: 'Affitto o mutuo', value: 'rent_mortgage' },
   { label: 'Leasing / noleggi mezzi', value: 'leasing_rentals' },
   { label: 'Personale', value: 'payroll' },
@@ -17610,15 +17613,18 @@ function ManagementControlWorkspace({
   })
   const [profitSimulator, setProfitSimulator] = useState({
     accountantBank: '',
+    externalServices: '',
     fuel: '',
     insurance: '',
     leasingRentals: '',
     maintenance: '',
+    networkSupplier: '',
     other: '',
     payroll: '',
     rentMortgage: '',
     revenue: '',
     softwarePhone: '',
+    subcontractors: '',
     taxReserveRate: '35',
     tolls: '',
     utilities: '',
@@ -17649,6 +17655,9 @@ function ManagementControlWorkspace({
   const simulatorPayrollCents = getSimulatorMoneyCents('payroll', data.businessCostByCategoryCents.payroll)
   const simulatorRentMortgageCents = getSimulatorMoneyCents('rentMortgage', data.businessCostByCategoryCents.rent_mortgage)
   const simulatorLeasingRentalsCents = getSimulatorMoneyCents('leasingRentals', data.businessCostByCategoryCents.leasing_rentals)
+  const simulatorNetworkSupplierCents = getSimulatorMoneyCents('networkSupplier', data.businessCostByCategoryCents.network_supplier)
+  const simulatorSubcontractorsCents = getSimulatorMoneyCents('subcontractors', data.businessCostByCategoryCents.subcontractors)
+  const simulatorExternalServicesCents = getSimulatorMoneyCents('externalServices', data.businessCostByCategoryCents.external_services)
   const simulatorUtilitiesCents = getSimulatorMoneyCents('utilities', data.businessCostByCategoryCents.utilities)
   const simulatorSoftwarePhoneCents = getSimulatorMoneyCents('softwarePhone', data.businessCostByCategoryCents.software_phone)
   const simulatorAccountantBankCents = getSimulatorMoneyCents('accountantBank', data.businessCostByCategoryCents.accountant_bank)
@@ -17672,6 +17681,9 @@ function ManagementControlWorkspace({
   )
   const simulatorExpenseRows = [
     { cents: simulatorPayrollCents, field: 'payroll', label: 'Personale' },
+    { cents: simulatorNetworkSupplierCents, field: 'networkSupplier', label: 'Pallex / network / hub' },
+    { cents: simulatorSubcontractorsCents, field: 'subcontractors', label: 'Sub-vettori' },
+    { cents: simulatorExternalServicesCents, field: 'externalServices', label: 'Fornitori esterni operativi' },
     { cents: simulatorRentMortgageCents, field: 'rentMortgage', label: 'Affitto / mutuo struttura' },
     { cents: simulatorLeasingRentalsCents, field: 'leasingRentals', label: 'Leasing / noleggi mezzi' },
     { cents: simulatorUtilitiesCents, field: 'utilities', label: 'Bollette e utenze' },
@@ -17724,15 +17736,18 @@ function ManagementControlWorkspace({
   function resetProfitSimulator() {
     setProfitSimulator({
       accountantBank: '',
+      externalServices: '',
       fuel: '',
       insurance: '',
       leasingRentals: '',
       maintenance: '',
+      networkSupplier: '',
       other: '',
       payroll: '',
       rentMortgage: '',
       revenue: '',
       softwarePhone: '',
+      subcontractors: '',
       taxReserveRate: '35',
       tolls: '',
       utilities: '',
@@ -17913,6 +17928,10 @@ function ManagementControlWorkspace({
               </button>
             </div>
 
+            <div className="company-profit-section-title">
+              <strong>Entrate attive</strong>
+              <span>Quello che l azienda fattura davvero nel mese.</span>
+            </div>
             <div className="company-profit-grid">
               <label className="company-profit-primary-field">
                 <span>Fatturato / ricavi mese</span>
@@ -17944,6 +17963,10 @@ function ManagementControlWorkspace({
               </label>
             </div>
 
+            <div className="company-profit-section-title">
+              <strong>Uscite passive e costi da pagare</strong>
+              <span>Qui entrano anche Pallex, hub, sub-vettori, fornitori esterni, struttura, personale e costi mezzi.</span>
+            </div>
             <div className="company-profit-cost-grid">
               {simulatorExpenseRows.map((row) => (
                 <label key={row.field}>
@@ -17960,7 +17983,7 @@ function ManagementControlWorkspace({
 
             <div className="company-profit-results">
               <article>
-                <span>Totale costi mese</span>
+                <span>Totale uscite passive</span>
                 <strong>{formatMoneyCents(simulatorTotalExpensesCents, defaultCurrency)}</strong>
                 <small>tutti i costi inseriti</small>
               </article>

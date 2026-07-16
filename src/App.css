@@ -7024,6 +7024,32 @@ body:has(.app-shell) {
   gap: 8px;
 }
 
+.company-profit-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #d7f2fb;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.86);
+  padding: 8px 10px;
+}
+
+.company-profit-section-title strong {
+  color: #075985;
+  font-size: 0.76rem;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.company-profit-section-title span {
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 780;
+  line-height: 1.25;
+  text-align: right;
+}
+
 .company-profit-grid {
   grid-template-columns: minmax(220px, 1.2fr) minmax(120px, 0.45fr) minmax(120px, 0.45fr);
 }
@@ -16628,6 +16654,7 @@ body:has(.app-shell) {
   .savings-radar-hero,
   .management-hero-panel,
   .company-profit-head,
+  .company-profit-section-title,
   .company-profit-verdict,
   .daily-hero-panel,
   .strategic-hero-panel,
