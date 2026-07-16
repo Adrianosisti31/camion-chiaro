@@ -7175,6 +7175,208 @@ body:has(.app-shell) {
   text-align: right;
 }
 
+.trip-margin-simulator {
+  display: grid;
+  gap: 12px;
+  border: 1px solid rgba(19, 197, 223, 0.38);
+  background:
+    radial-gradient(circle at 88% 10%, rgba(19, 197, 223, 0.16), transparent 30%),
+    linear-gradient(135deg, #ffffff 0%, #f8fdff 100%);
+  padding: 14px;
+}
+
+.trip-margin-simulator.tone-danger {
+  border-color: #fecaca;
+}
+
+.trip-margin-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.trip-margin-head h3,
+.trip-margin-head p {
+  margin: 0;
+}
+
+.trip-margin-head h3 {
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.trip-margin-head span {
+  display: block;
+  max-width: 880px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 740;
+  line-height: 1.35;
+}
+
+.trip-margin-form-grid,
+.trip-margin-cost-grid,
+.trip-margin-results {
+  display: grid;
+  gap: 8px;
+}
+
+.trip-margin-form-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.trip-margin-cost-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.trip-margin-form-grid label,
+.trip-margin-cost-grid label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.trip-margin-form-grid label span,
+.trip-margin-cost-grid label span {
+  overflow: hidden;
+  color: #475569;
+  font-size: 0.68rem;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trip-margin-form-grid input,
+.trip-margin-cost-grid input {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 880;
+  padding: 0 10px;
+}
+
+.trip-margin-primary-field input {
+  border-color: rgba(20, 184, 166, 0.7);
+  background: #f0fdfa;
+}
+
+.trip-margin-results {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.trip-margin-results article {
+  display: grid;
+  gap: 4px;
+  min-height: 76px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 9px;
+}
+
+.trip-margin-results article.is-positive {
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+.trip-margin-results article.is-negative {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.trip-margin-results span {
+  color: #475569;
+  font-size: 0.66rem;
+  font-weight: 860;
+  line-height: 1.2;
+}
+
+.trip-margin-results strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.08;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trip-margin-results small {
+  color: #64748b;
+  font-size: 0.62rem;
+  font-weight: 740;
+  line-height: 1.18;
+}
+
+.trip-margin-verdict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.trip-margin-verdict.tone-success {
+  background: #ecfdf5;
+  color: #166534;
+}
+
+.trip-margin-verdict.tone-warning {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.trip-margin-verdict.tone-danger {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.trip-margin-verdict strong {
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.trip-margin-verdict span {
+  color: inherit;
+  font-size: 0.74rem;
+  font-weight: 820;
+  opacity: 0.82;
+  text-align: right;
+}
+
+.trip-margin-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.trip-margin-breakdown span,
+.trip-margin-breakdown p {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  margin: 0;
+  border: 1px solid #d7f2fb;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 820;
+  padding: 0 10px;
+}
+
+.trip-margin-breakdown b {
+  color: #075985;
+}
+
 .management-form-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
@@ -16110,6 +16312,9 @@ body:has(.app-shell) {
   .company-profit-results,
   .management-form-grid,
   .management-grid,
+  .trip-margin-cost-grid,
+  .trip-margin-form-grid,
+  .trip-margin-results,
   .cost-insight-grid,
   .daily-kpi-grid,
   .daily-main-grid,
@@ -16299,6 +16504,9 @@ body:has(.app-shell) {
   .company-profit-grid,
   .company-profit-results,
   .management-kpi-grid,
+  .trip-margin-cost-grid,
+  .trip-margin-form-grid,
+  .trip-margin-results,
   .cost-insight-grid,
   .cost-home-metrics,
   .feature-limit-grid,
@@ -16610,6 +16818,9 @@ body:has(.app-shell) {
   .management-form-grid,
   .management-grid,
   .management-kpi-grid,
+  .trip-margin-cost-grid,
+  .trip-margin-form-grid,
+  .trip-margin-results,
   .control-picker-grid,
   .evidence-row,
   .evidence-controls-panel,
@@ -16656,6 +16867,8 @@ body:has(.app-shell) {
   .company-profit-head,
   .company-profit-section-title,
   .company-profit-verdict,
+  .trip-margin-head,
+  .trip-margin-verdict,
   .daily-hero-panel,
   .strategic-hero-panel,
   .admin-economy-head,

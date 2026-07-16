@@ -17630,6 +17630,22 @@ function ManagementControlWorkspace({
     utilities: '',
     vehicleCount: '',
   })
+  const [tripMarginForm, setTripMarginForm] = useState({
+    adminCost: '',
+    driverHourlyCost: '',
+    driverHours: '',
+    extraCost: '',
+    fixedCostShare: '',
+    fuelPrice: '',
+    km: '',
+    kmPerLiter: '',
+    networkCost: '',
+    salePrice: '',
+    subcontractorCost: '',
+    targetMarginPercent: '20',
+    tolls: '',
+    warehouseCost: '',
+  })
   const [status, setStatus] = useState('')
   const data = buildManagementControlData({
     businessEntryRecords,
@@ -17712,6 +17728,63 @@ function ManagementControlWorkspace({
     : simulatorNetCents < 0
       ? `L azienda perde circa ${formatMoneyCents(Math.abs(simulatorNetCents), defaultCurrency)} nel mese.`
       : 'L azienda e a pareggio con i dati inseriti.'
+  const pricedFuelRows = fuelMovementRecords.filter((movement) => Number(movement.totalCostCents ?? 0) > 0 && parseFuelDecimalValue(movement.liters) > 0)
+  const pricedFuelLiters = pricedFuelRows.reduce((total, movement) => total + parseFuelDecimalValue(movement.liters), 0)
+  const averageFuelPriceCentsPerLiter = pricedFuelLiters
+    ? Math.round(pricedFuelRows.reduce((total, movement) => total + Number(movement.totalCostCents ?? 0), 0) / pricedFuelLiters)
+    : 170
+  const tripKm = Math.max(0, parseDecimalInput(tripMarginForm.km))
+  const tripKmPerLiter = Math.max(0, parseDecimalInput(tripMarginForm.kmPerLiter) || data.averageKmPerLiter || 3.2)
+  const tripFuelPriceCents = parseMoneyToCents(tripMarginForm.fuelPrice) || averageFuelPriceCentsPerLiter
+  const tripFuelLiters = tripKm && tripKmPerLiter ? tripKm / tripKmPerLiter : 0
+  const tripFuelCostCents = Math.round(tripFuelLiters * tripFuelPriceCents)
+  const tripDriverHours = Math.max(0, parseDecimalInput(tripMarginForm.driverHours))
+  const tripDriverHourlyCostCents = parseMoneyToCents(tripMarginForm.driverHourlyCost) || 2200
+  const tripDriverCostCents = Math.round(tripDriverHours * tripDriverHourlyCostCents)
+  const tripFixedOverheadCents =
+    simulatorPayrollCents
+    + simulatorRentMortgageCents
+    + simulatorLeasingRentalsCents
+    + simulatorUtilitiesCents
+    + simulatorSoftwarePhoneCents
+    + simulatorAccountantBankCents
+    + simulatorInsuranceCents
+  const tripSuggestedFixedCostCents = Math.round(tripFixedOverheadCents / Math.max(1, simulatorVehicleCount * 26))
+  const tripFixedCostShareCents = String(tripMarginForm.fixedCostShare ?? '').trim()
+    ? parseMoneyToCents(tripMarginForm.fixedCostShare)
+    : tripSuggestedFixedCostCents
+  const tripCostRows = [
+    { cents: parseMoneyToCents(tripMarginForm.networkCost), field: 'networkCost', label: 'Pallex / network / hub' },
+    { cents: parseMoneyToCents(tripMarginForm.subcontractorCost), field: 'subcontractorCost', label: 'Sub-vettore' },
+    { cents: tripFuelCostCents, field: 'fuelCost', label: 'Gasolio stimato' },
+    { cents: parseMoneyToCents(tripMarginForm.tolls), field: 'tolls', label: 'Pedaggi / autostrade' },
+    { cents: tripDriverCostCents, field: 'driverCost', label: 'Ore autista' },
+    { cents: parseMoneyToCents(tripMarginForm.warehouseCost), field: 'warehouseCost', label: 'Magazzino / movimentazione' },
+    { cents: parseMoneyToCents(tripMarginForm.adminCost), field: 'adminCost', label: 'Bollettazione / pratica' },
+    { cents: tripFixedCostShareCents, field: 'fixedCostShare', label: 'Quota costi fissi' },
+    { cents: parseMoneyToCents(tripMarginForm.extraCost), field: 'extraCost', label: 'Extra e rischio' },
+  ]
+  const tripSalePriceCents = parseMoneyToCents(tripMarginForm.salePrice)
+  const tripTotalCostCents = tripCostRows.reduce((total, row) => total + row.cents, 0)
+  const tripMarginCents = tripSalePriceCents - tripTotalCostCents
+  const tripMarginPercent = tripSalePriceCents ? Math.round((tripMarginCents / tripSalePriceCents) * 100) : 0
+  const tripTargetMarginRate = Math.min(0.85, Math.max(0, parseDecimalInput(tripMarginForm.targetMarginPercent) / 100))
+  const tripMinimumSalePriceCents = tripTargetMarginRate < 1
+    ? Math.ceil(tripTotalCostCents / Math.max(0.01, 1 - tripTargetMarginRate))
+    : tripTotalCostCents
+  const tripUnderTargetCents = Math.max(0, tripMinimumSalePriceCents - tripSalePriceCents)
+  const tripCostPerKmCents = tripKm ? Math.round(tripTotalCostCents / tripKm) : 0
+  const tripSalePerKmCents = tripKm ? Math.round(tripSalePriceCents / tripKm) : 0
+  const tripMarginPerKmCents = tripKm ? Math.round(tripMarginCents / tripKm) : 0
+  const tripVerdictTone = !tripSalePriceCents ? 'warning' : tripMarginCents < 0 || tripUnderTargetCents ? 'danger' : 'success'
+  const tripVerdict = !tripSalePriceCents
+    ? 'Inserisci il prezzo venduto per capire se il viaggio regge.'
+    : tripMarginCents < 0
+      ? `Viaggio in perdita: mancano ${formatMoneyCents(Math.abs(tripMarginCents), defaultCurrency)} gia prima del margine target.`
+      : tripUnderTargetCents
+        ? `Prezzo sotto target: dovresti alzare di almeno ${formatMoneyCents(tripUnderTargetCents, defaultCurrency)}.`
+        : `Viaggio sano: margine ${formatMoneyCents(tripMarginCents, defaultCurrency)} pari al ${tripMarginPercent}%.`
+  const biggestTripCost = tripCostRows.reduce((biggest, row) => (row.cents > biggest.cents ? row : biggest), { cents: 0, label: 'Nessun costo' })
 
   function updateTankForm(field, value) {
     setTankForm((currentForm) => ({ ...currentForm, [field]: value }))
@@ -17752,6 +17825,29 @@ function ManagementControlWorkspace({
       tolls: '',
       utilities: '',
       vehicleCount: '',
+    })
+  }
+
+  function updateTripMarginForm(field, value) {
+    setTripMarginForm((currentForm) => ({ ...currentForm, [field]: value }))
+  }
+
+  function resetTripMarginForm() {
+    setTripMarginForm({
+      adminCost: '',
+      driverHourlyCost: '',
+      driverHours: '',
+      extraCost: '',
+      fixedCostShare: '',
+      fuelPrice: '',
+      km: '',
+      kmPerLiter: '',
+      networkCost: '',
+      salePrice: '',
+      subcontractorCost: '',
+      targetMarginPercent: '20',
+      tolls: '',
+      warehouseCost: '',
     })
   }
 
@@ -18017,6 +18113,170 @@ function ManagementControlWorkspace({
             <div className={simulatorNetCents >= 0 ? 'company-profit-verdict is-positive' : 'company-profit-verdict is-negative'}>
               <strong>{simulatorVerdict}</strong>
               <span>Costo piu pesante: {simulatorBiggestExpense.label} · {formatMoneyCents(simulatorBiggestExpense.cents, defaultCurrency)}.</span>
+            </div>
+          </section>
+
+          <section className={`panel trip-margin-simulator tone-${tripVerdictTone}`} aria-label="Simulatore margine viaggio">
+            <div className="trip-margin-head">
+              <div>
+                <p className="overline">Margini e viaggi</p>
+                <h3>Calcolatore prezzo minimo viaggio</h3>
+                <span>Inserisci prezzo venduto e costi del servizio. Vygo calcola costo reale stimato, margine, prezzo minimo consigliato e quanto manca al margine obiettivo.</span>
+              </div>
+              <button className="secondary-button compact-button" onClick={resetTripMarginForm} type="button">
+                Pulisci viaggio
+              </button>
+            </div>
+
+            <div className="trip-margin-form-grid">
+              <label className="trip-margin-primary-field">
+                <span>Prezzo venduto al cliente</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('salePrice', event.target.value)}
+                  placeholder="Es. 500,00"
+                  value={tripMarginForm.salePrice}
+                />
+              </label>
+              <label>
+                <span>Km viaggio</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('km', event.target.value)}
+                  placeholder="Es. 280"
+                  value={tripMarginForm.km}
+                />
+              </label>
+              <label>
+                <span>Consumo km/L</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('kmPerLiter', event.target.value)}
+                  placeholder={data.averageKmPerLiter ? data.averageKmPerLiter.toFixed(2) : '3,20'}
+                  value={tripMarginForm.kmPerLiter}
+                />
+              </label>
+              <label>
+                <span>Prezzo gasolio €/L</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('fuelPrice', event.target.value)}
+                  placeholder={formatMoneyInput(averageFuelPriceCentsPerLiter)}
+                  value={tripMarginForm.fuelPrice}
+                />
+              </label>
+              <label>
+                <span>Margine target %</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('targetMarginPercent', event.target.value)}
+                  value={tripMarginForm.targetMarginPercent}
+                />
+              </label>
+              <label>
+                <span>Ore autista</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('driverHours', event.target.value)}
+                  placeholder="Es. 4,5"
+                  value={tripMarginForm.driverHours}
+                />
+              </label>
+              <label>
+                <span>Costo ora autista</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('driverHourlyCost', event.target.value)}
+                  placeholder="22,00"
+                  value={tripMarginForm.driverHourlyCost}
+                />
+              </label>
+              <label>
+                <span>Quota costi fissi</span>
+                <input
+                  inputMode="decimal"
+                  onChange={(event) => updateTripMarginForm('fixedCostShare', event.target.value)}
+                  placeholder={formatMoneyInput(tripSuggestedFixedCostCents)}
+                  value={tripMarginForm.fixedCostShare}
+                />
+              </label>
+            </div>
+
+            <div className="trip-margin-cost-grid">
+              <label>
+                <span>Pallex / network / hub</span>
+                <input inputMode="decimal" onChange={(event) => updateTripMarginForm('networkCost', event.target.value)} placeholder="0" value={tripMarginForm.networkCost} />
+              </label>
+              <label>
+                <span>Sub-vettore</span>
+                <input inputMode="decimal" onChange={(event) => updateTripMarginForm('subcontractorCost', event.target.value)} placeholder="0" value={tripMarginForm.subcontractorCost} />
+              </label>
+              <label>
+                <span>Pedaggi</span>
+                <input inputMode="decimal" onChange={(event) => updateTripMarginForm('tolls', event.target.value)} placeholder="0" value={tripMarginForm.tolls} />
+              </label>
+              <label>
+                <span>Magazzino / movimentazione</span>
+                <input inputMode="decimal" onChange={(event) => updateTripMarginForm('warehouseCost', event.target.value)} placeholder="0" value={tripMarginForm.warehouseCost} />
+              </label>
+              <label>
+                <span>Bollettazione / pratica</span>
+                <input inputMode="decimal" onChange={(event) => updateTripMarginForm('adminCost', event.target.value)} placeholder="0" value={tripMarginForm.adminCost} />
+              </label>
+              <label>
+                <span>Extra, attese, rischio</span>
+                <input inputMode="decimal" onChange={(event) => updateTripMarginForm('extraCost', event.target.value)} placeholder="0" value={tripMarginForm.extraCost} />
+              </label>
+            </div>
+
+            <div className="trip-margin-results">
+              <article>
+                <span>Costo reale stimato</span>
+                <strong>{formatMoneyCents(tripTotalCostCents, defaultCurrency)}</strong>
+                <small>{formatLiters(tripFuelLiters)} gasolio stimato</small>
+              </article>
+              <article className={tripMarginCents >= 0 ? 'is-positive' : 'is-negative'}>
+                <span>Margine viaggio</span>
+                <strong>{formatMoneyCents(tripMarginCents, defaultCurrency)}</strong>
+                <small>{tripMarginPercent}% sul prezzo venduto</small>
+              </article>
+              <article className={tripUnderTargetCents ? 'is-negative' : 'is-positive'}>
+                <span>Prezzo minimo consigliato</span>
+                <strong>{formatMoneyCents(tripMinimumSalePriceCents, defaultCurrency)}</strong>
+                <small>con margine target {Math.round(tripTargetMarginRate * 100)}%</small>
+              </article>
+              <article>
+                <span>Venduto al km</span>
+                <strong>{formatMoneyCents(tripSalePerKmCents, defaultCurrency)}</strong>
+                <small>costo {formatMoneyCents(tripCostPerKmCents, defaultCurrency)}/km</small>
+              </article>
+              <article className={tripMarginPerKmCents >= 0 ? 'is-positive' : 'is-negative'}>
+                <span>Margine al km</span>
+                <strong>{formatMoneyCents(tripMarginPerKmCents, defaultCurrency)}</strong>
+                <small>utile stimato per km</small>
+              </article>
+              <article>
+                <span>Costo più pesante</span>
+                <strong>{biggestTripCost.label}</strong>
+                <small>{formatMoneyCents(biggestTripCost.cents, defaultCurrency)}</small>
+              </article>
+            </div>
+
+            <div className={`trip-margin-verdict tone-${tripVerdictTone}`}>
+              <strong>{tripVerdict}</strong>
+              <span>Metodo: prezzo venduto meno costi diretti, passivi, gasolio, ore, quota fissi e rischio.</span>
+            </div>
+
+            <div className="trip-margin-breakdown">
+              {tripCostRows.filter((row) => row.cents > 0).map((row) => (
+                <span key={row.field}>
+                  <small>{row.label}</small>
+                  <b>{formatMoneyCents(row.cents, defaultCurrency)}</b>
+                </span>
+              ))}
+              {!tripCostRows.some((row) => row.cents > 0) ? (
+                <p>Inserisci i costi del viaggio per vedere la composizione.</p>
+              ) : null}
             </div>
           </section>
         </>
