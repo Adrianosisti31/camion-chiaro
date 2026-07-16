@@ -17667,6 +17667,8 @@ function ManagementControlWorkspace({
     fuelPrice: '',
     km: '',
     kmPerLiter: '',
+    returnKm: '',
+    returnSalePrice: '',
     routeMode: 'outbound',
     salePrice: '',
     serviceHours: '1',
@@ -17763,13 +17765,16 @@ function ManagementControlWorkspace({
     : 170
   const tripKm = Math.max(0, parseDecimalInput(tripMarginForm.km))
   const tripRouteMode = tripMarginForm.routeMode || 'outbound'
-  const tripRouteMultiplier = tripRouteMode === 'roundTrip' ? 2 : 1
+  const tripIsRoundTrip = tripRouteMode === 'roundTrip'
   const tripRouteLabel = tripRouteMode === 'roundTrip'
     ? 'andata e ritorno'
     : tripRouteMode === 'returnOnly'
       ? 'solo ritorno'
       : 'solo andata'
-  const tripCalculatedKm = tripKm * tripRouteMultiplier
+  const tripReturnKm = tripIsRoundTrip
+    ? (String(tripMarginForm.returnKm ?? '').trim() ? Math.max(0, parseDecimalInput(tripMarginForm.returnKm)) : tripKm)
+    : 0
+  const tripCalculatedKm = tripIsRoundTrip ? tripKm + tripReturnKm : tripKm
   const tripKmPerLiter = Math.max(0, parseDecimalInput(tripMarginForm.kmPerLiter) || data.averageKmPerLiter || 3.2)
   const tripFuelPriceCents = parseMoneyToCents(tripMarginForm.fuelPrice) || averageFuelPriceCentsPerLiter
   const tripFuelLiters = tripCalculatedKm && tripKmPerLiter ? tripCalculatedKm / tripKmPerLiter : 0
@@ -17800,7 +17805,11 @@ function ManagementControlWorkspace({
     { cents: tripFixedCostShareCents, field: 'fixedCostShare', label: 'Quota costi fissi' },
     { cents: parseMoneyToCents(tripMarginForm.extraCost), field: 'extraCost', label: 'Extra e rischio' },
   ]
-  const tripSalePriceCents = parseMoneyToCents(tripMarginForm.salePrice)
+  const tripOutboundSalePriceCents = parseMoneyToCents(tripMarginForm.salePrice)
+  const tripReturnSalePriceCents = tripIsRoundTrip
+    ? (String(tripMarginForm.returnSalePrice ?? '').trim() ? parseMoneyToCents(tripMarginForm.returnSalePrice) : tripOutboundSalePriceCents)
+    : 0
+  const tripSalePriceCents = tripOutboundSalePriceCents + tripReturnSalePriceCents
   const tripTotalCostCents = tripCostRows.reduce((total, row) => total + row.cents, 0)
   const tripMarginCents = tripSalePriceCents - tripTotalCostCents
   const tripMarginPercent = tripSalePriceCents ? Math.round((tripMarginCents / tripSalePriceCents) * 100) : 0
@@ -17876,6 +17885,8 @@ function ManagementControlWorkspace({
       fuelPrice: '',
       km: '',
       kmPerLiter: '',
+      returnKm: '',
+      returnSalePrice: '',
       routeMode: 'outbound',
       salePrice: '',
       serviceHours: '1',
@@ -18164,7 +18175,7 @@ function ManagementControlWorkspace({
 
             <div className="trip-margin-form-grid">
               <label className="trip-margin-primary-field">
-                <span>Prezzo venduto al cliente</span>
+                <span>{tripIsRoundTrip ? 'Prezzo andata' : 'Prezzo venduto al cliente'}</span>
                 <input
                   inputMode="decimal"
                   onChange={(event) => updateTripMarginForm('salePrice', event.target.value)}
@@ -18173,7 +18184,7 @@ function ManagementControlWorkspace({
                 />
               </label>
               <label>
-                <span>Km tratta</span>
+                <span>{tripIsRoundTrip ? 'Km andata' : 'Km tratta'}</span>
                 <input
                   inputMode="decimal"
                   onChange={(event) => updateTripMarginForm('km', event.target.value)}
@@ -18181,6 +18192,28 @@ function ManagementControlWorkspace({
                   value={tripMarginForm.km}
                 />
               </label>
+              {tripIsRoundTrip ? (
+                <>
+                  <label>
+                    <span>Km ritorno</span>
+                    <input
+                      inputMode="decimal"
+                      onChange={(event) => updateTripMarginForm('returnKm', event.target.value)}
+                      placeholder={tripKm ? `Vuoto = ${tripKm.toLocaleString('it-IT')} km` : 'Vuoto = come andata'}
+                      value={tripMarginForm.returnKm}
+                    />
+                  </label>
+                  <label className="trip-margin-primary-field">
+                    <span>Prezzo ritorno</span>
+                    <input
+                      inputMode="decimal"
+                      onChange={(event) => updateTripMarginForm('returnSalePrice', event.target.value)}
+                      placeholder={tripOutboundSalePriceCents ? `Vuoto = ${formatMoneyInput(tripOutboundSalePriceCents)}` : 'Vuoto = come andata'}
+                      value={tripMarginForm.returnSalePrice}
+                    />
+                  </label>
+                </>
+              ) : null}
               <label>
                 <span>Consumo km/L</span>
                 <input
@@ -18252,7 +18285,7 @@ function ManagementControlWorkspace({
                   {option.label}
                 </button>
               ))}
-              <span>{tripCalculatedKm ? `${Math.round(tripCalculatedKm).toLocaleString('it-IT')} km calcolati` : 'Inserisci i km della tratta'}</span>
+              <span>{tripCalculatedKm ? `${Math.round(tripCalculatedKm).toLocaleString('it-IT')} km calcolati · ${formatMoneyCents(tripSalePriceCents, defaultCurrency)} venduti` : 'Inserisci i km della tratta'}</span>
             </div>
 
             <div className="trip-margin-cost-grid">
@@ -18291,6 +18324,13 @@ function ManagementControlWorkspace({
                 <strong>{formatMoneyCents(tripTotalCostCents, defaultCurrency)}</strong>
                 <small>{tripRouteLabel} · {formatLiters(tripFuelLiters)} gasolio</small>
               </article>
+              {tripIsRoundTrip ? (
+                <article>
+                  <span>Totale venduto</span>
+                  <strong>{formatMoneyCents(tripSalePriceCents, defaultCurrency)}</strong>
+                  <small>{formatMoneyCents(tripOutboundSalePriceCents, defaultCurrency)} andata · {formatMoneyCents(tripReturnSalePriceCents, defaultCurrency)} ritorno</small>
+                </article>
+              ) : null}
               <article>
                 <span>Ore autista stimate</span>
                 <strong>{tripDriverHoursLabel} h</strong>
