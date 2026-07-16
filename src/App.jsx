@@ -11707,6 +11707,19 @@ function LegalReadButton({ documentId, label = 'Leggi', onOpen }) {
   )
 }
 
+const legalDocumentPdfFiles = {
+  commercialOrder: '/legal/04-ordine-commerciale-vygo.pdf',
+  contract: '/legal/01-contratto-saas-b2b-vygo.pdf',
+  dpa: '/legal/03-dpa-vygo.pdf',
+  pilot: '/legal/05-accordo-pilota-vygo.pdf',
+  privacy: '/legal/07-informativa-privacy-vygo.pdf',
+  terms: '/legal/02-condizioni-generali-vygo.pdf',
+}
+
+function getLegalDocumentPdfUrl(documentId) {
+  return legalDocumentPdfFiles[documentId] ?? null
+}
+
 function getLegalDocumentText(document) {
   if (!document) return ''
   return [
@@ -11723,14 +11736,26 @@ function getLegalDocumentText(document) {
   ].join('\n')
 }
 
-function downloadLegalDocument(document) {
+function downloadLegalDocument(document, documentId) {
   if (!document || typeof window === 'undefined') return
+  const pdfUrl = getLegalDocumentPdfUrl(documentId)
   const safeName = `${document.title}-${document.version}`
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
+  if (pdfUrl) {
+    const link = window.document.createElement('a')
+    link.href = pdfUrl
+    link.download = `${safeName || 'documento-vygo'}.pdf`
+    link.rel = 'noopener'
+    link.target = '_blank'
+    window.document.body.appendChild(link)
+    link.click()
+    link.remove()
+    return
+  }
   const blob = new Blob([getLegalDocumentText(document)], { type: 'text/plain;charset=utf-8' })
   const url = window.URL.createObjectURL(blob)
   const link = window.document.createElement('a')
@@ -11743,6 +11768,7 @@ function downloadLegalDocument(document) {
 function LegalDocumentModal({ documentId, onClose }) {
   const { language } = useI18n()
   const document = documentId ? getLegalDocument(documentId, language) ?? legalDocumentLibrary[documentId] : null
+  const pdfUrl = getLegalDocumentPdfUrl(documentId)
 
   if (!document) return null
 
@@ -11778,9 +11804,9 @@ function LegalDocumentModal({ documentId, onClose }) {
           </p>
         </div>
         <footer className="legal-document-footer">
-          <button className="secondary-button compact-button" onClick={() => downloadLegalDocument(document)} type="button">
+          <button className="secondary-button compact-button" onClick={() => downloadLegalDocument(document, documentId)} type="button">
             <Download size={16} />
-            Scarica
+            {pdfUrl ? 'Scarica PDF' : 'Scarica'}
           </button>
           <button className="primary-button compact-button" onClick={onClose} type="button">
             <Check size={16} />
