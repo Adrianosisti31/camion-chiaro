@@ -542,9 +542,9 @@ const workforceTabs = [
 const companyTabs = [
   { id: 'home', icon: 'business-outline', label: 'Dashboard', labelKey: 'dashboard' },
   { id: 'chat', icon: 'chatbubbles-outline', label: 'Chat', labelKey: 'chat' },
-  { id: 'operations', icon: 'construct-outline', label: 'Registro' },
-  { id: 'reports', icon: 'stats-chart-outline', label: 'Report' },
-  { id: 'news', icon: 'radio-outline', label: 'Radar' },
+  { id: 'operations', icon: 'construct-outline', label: 'Registro', labelKey: 'operationsRegister' },
+  { id: 'reports', icon: 'stats-chart-outline', label: 'Report', labelKey: 'reports' },
+  { id: 'news', icon: 'radio-outline', label: 'Radar', labelKey: 'transportRadar' },
 ]
 
 const camionChiaroIcon = require('./assets/brand/icon.png')

@@ -4341,6 +4341,16 @@ const homeDashboardTranslations = {
     'homeAssistant.title': 'Assistente Vygo',
     'homeAssistant.typing': 'Sto preparando la risposta...',
     'support.assistant': 'Primi passi',
+    'support.description.assistant': 'I passaggi essenziali per iniziare a usare Vygo in modo ordinato fin dal primo giorno.',
+    'support.description.faq': 'Risposte semplici alle domande piu frequenti prima e dopo l attivazione.',
+    'support.description.launch': 'Indicazioni per mettere Vygo a regime in azienda senza creare confusione tra ufficio, autisti e magazzino.',
+    'support.description.manual': 'Manuale operativo per usare le funzioni principali senza chiamare ogni volta l ufficio.',
+    'support.description.videos': 'Percorsi brevi per formare rapidamente chi usa Vygo ogni giorno.',
+    'support.description.vision': 'Funzioni avanzate pensate per aumentare controllo, prevenzione e qualita operativa.',
+    'support.detailedGuide': 'Guida dettagliata',
+    'support.openGuide': 'Apri guida',
+    'support.opened': 'Aperta',
+    'support.trainingTopics': 'Argomenti formazione',
   },
   en: {
     'homeFlow.archive': 'Archive',
@@ -4383,6 +4393,16 @@ const homeDashboardTranslations = {
     'homeAssistant.title': 'Vygo Assistant',
     'homeAssistant.typing': 'Preparing the answer...',
     'support.assistant': 'First steps',
+    'support.description.assistant': 'The essential steps to start using Vygo in an orderly way from day one.',
+    'support.description.faq': 'Simple answers to the most frequent questions before and after activation.',
+    'support.description.launch': 'Guidance to roll out Vygo without creating confusion between office, drivers and warehouse.',
+    'support.description.manual': 'Operating manual for the main features, without calling the office every time.',
+    'support.description.videos': 'Short paths to train people who use Vygo every day.',
+    'support.description.vision': 'Advanced features designed to improve control, prevention and operating quality.',
+    'support.detailedGuide': 'Detailed guide',
+    'support.openGuide': 'Open guide',
+    'support.opened': 'Open',
+    'support.trainingTopics': 'Training topics',
   },
   es: {
     'homeFlow.archive': 'Archivo',
@@ -4425,6 +4445,16 @@ const homeDashboardTranslations = {
     'homeAssistant.title': 'Asistente Vygo',
     'homeAssistant.typing': 'Preparando la respuesta...',
     'support.assistant': 'Primeros pasos',
+    'support.description.assistant': 'Los pasos esenciales para empezar a usar Vygo con orden desde el primer dia.',
+    'support.description.faq': 'Respuestas simples a las preguntas mas frecuentes antes y despues de la activacion.',
+    'support.description.launch': 'Indicaciones para poner Vygo en marcha sin crear confusion entre oficina, conductores y almacen.',
+    'support.description.manual': 'Manual operativo para usar las funciones principales sin llamar siempre a la oficina.',
+    'support.description.videos': 'Rutas breves para formar rapidamente a quien usa Vygo cada dia.',
+    'support.description.vision': 'Funciones avanzadas pensadas para mejorar control, prevencion y calidad operativa.',
+    'support.detailedGuide': 'Guia detallada',
+    'support.openGuide': 'Abrir guia',
+    'support.opened': 'Abierta',
+    'support.trainingTopics': 'Temas de formacion',
   },
   fr: {
     'homeFlow.archive': 'Archive',
@@ -4467,6 +4497,16 @@ const homeDashboardTranslations = {
     'homeAssistant.title': 'Assistant Vygo',
     'homeAssistant.typing': 'Preparation de la reponse...',
     'support.assistant': 'Premiers pas',
+    'support.description.assistant': 'Les etapes essentielles pour commencer a utiliser Vygo avec ordre des le premier jour.',
+    'support.description.faq': 'Des reponses simples aux questions les plus frequentes avant et apres activation.',
+    'support.description.launch': 'Indications pour deployer Vygo sans creer de confusion entre bureau, chauffeurs et entrepot.',
+    'support.description.manual': 'Manuel operationnel pour utiliser les fonctions principales sans appeler le bureau a chaque fois.',
+    'support.description.videos': 'Parcours courts pour former rapidement les utilisateurs quotidiens de Vygo.',
+    'support.description.vision': 'Fonctions avancees pour ameliorer controle, prevention et qualite operationnelle.',
+    'support.detailedGuide': 'Guide detaille',
+    'support.openGuide': 'Ouvrir guide',
+    'support.opened': 'Ouverte',
+    'support.trainingTopics': 'Sujets formation',
   },
   de: {
     'homeFlow.archive': 'Archiv',
@@ -4509,6 +4549,16 @@ const homeDashboardTranslations = {
     'homeAssistant.title': 'Vygo Assistent',
     'homeAssistant.typing': 'Antwort wird vorbereitet...',
     'support.assistant': 'Erste Schritte',
+    'support.description.assistant': 'Die wichtigsten Schritte, um Vygo vom ersten Tag an geordnet zu nutzen.',
+    'support.description.faq': 'Einfache Antworten auf die haeufigsten Fragen vor und nach der Aktivierung.',
+    'support.description.launch': 'Hinweise, um Vygo ohne Verwirrung zwischen Buero, Fahrern und Lager einzufuehren.',
+    'support.description.manual': 'Betriebshandbuch fuer die wichtigsten Funktionen, ohne jedes Mal das Buero anzurufen.',
+    'support.description.videos': 'Kurze Wege, um Personen schnell zu schulen, die Vygo taeglich nutzen.',
+    'support.description.vision': 'Erweiterte Funktionen fuer mehr Kontrolle, Praevention und operative Qualitaet.',
+    'support.detailedGuide': 'Detaillierte Anleitung',
+    'support.openGuide': 'Anleitung oeffnen',
+    'support.opened': 'Offen',
+    'support.trainingTopics': 'Schulungsthemen',
   },
   ro: {
     'homeFlow.archive': 'Arhiva',
@@ -4551,6 +4601,16 @@ const homeDashboardTranslations = {
     'homeAssistant.title': 'Asistent Vygo',
     'homeAssistant.typing': 'Pregatesc raspunsul...',
     'support.assistant': 'Primii pasi',
+    'support.description.assistant': 'Pasii esentiali pentru a incepe sa folosesti Vygo ordonat din prima zi.',
+    'support.description.faq': 'Raspunsuri simple la cele mai frecvente intrebari inainte si dupa activare.',
+    'support.description.launch': 'Indicatii pentru a porni Vygo in companie fara confuzie intre birou, soferi si depozit.',
+    'support.description.manual': 'Manual operational pentru functiile principale, fara sa suni de fiecare data la birou.',
+    'support.description.videos': 'Trasee scurte pentru instruirea rapida a celor care folosesc Vygo zilnic.',
+    'support.description.vision': 'Functii avansate pentru control, preventie si calitate operationala.',
+    'support.detailedGuide': 'Ghid detaliat',
+    'support.openGuide': 'Deschide ghid',
+    'support.opened': 'Deschisa',
+    'support.trainingTopics': 'Subiecte instruire',
   },
   pl: {
     'homeFlow.archive': 'Archiwum',
@@ -4593,6 +4653,16 @@ const homeDashboardTranslations = {
     'homeAssistant.title': 'Asystent Vygo',
     'homeAssistant.typing': 'Przygotowuje odpowiedz...',
     'support.assistant': 'Pierwsze kroki',
+    'support.description.assistant': 'Najwazniejsze kroki, aby od pierwszego dnia uzywac Vygo w uporzadkowany sposob.',
+    'support.description.faq': 'Proste odpowiedzi na najczestsze pytania przed aktywacja i po niej.',
+    'support.description.launch': 'Wskazowki, jak wdrozyc Vygo bez chaosu miedzy biurem, kierowcami i magazynem.',
+    'support.description.manual': 'Instrukcja operacyjna dla glownych funkcji, bez kazdorazowego kontaktu z biurem.',
+    'support.description.videos': 'Krotkie sciezki szkoleniowe dla osob, ktore uzywaja Vygo codziennie.',
+    'support.description.vision': 'Funkcje zaawansowane zwiekszajace kontrole, prewencje i jakosc operacyjna.',
+    'support.detailedGuide': 'Szczegolowy przewodnik',
+    'support.openGuide': 'Otworz przewodnik',
+    'support.opened': 'Otwarta',
+    'support.trainingTopics': 'Tematy szkolenia',
   },
 }
 
@@ -4606,6 +4676,7 @@ Object.entries(homeDashboardTranslations).forEach(([translationLanguage, transla
 const supportSections = [
   {
     description: 'I passaggi essenziali per iniziare a usare Vygo in modo ordinato fin dal primo giorno.',
+    descriptionKey: 'support.description.assistant',
     icon: Bot,
     id: 'assistant',
     titleKey: 'support.assistant',
@@ -4634,6 +4705,7 @@ const supportSections = [
   },
   {
     description: 'Risposte semplici alle domande piu frequenti prima e dopo l attivazione.',
+    descriptionKey: 'support.description.faq',
     icon: BadgeCheck,
     id: 'faq',
     titleKey: 'support.faq',
@@ -4674,6 +4746,7 @@ const supportSections = [
   },
   {
     description: 'Manuale operativo per usare le funzioni principali senza chiamare ogni volta l ufficio.',
+    descriptionKey: 'support.description.manual',
     icon: BookOpen,
     id: 'manual',
     titleKey: 'support.manual',
@@ -4710,6 +4783,7 @@ const supportSections = [
   },
   {
     description: 'Indicazioni per mettere Vygo a regime in azienda senza creare confusione tra ufficio, autisti e magazzino.',
+    descriptionKey: 'support.description.launch',
     icon: FileText,
     id: 'launch',
     titleKey: 'support.launch',
@@ -4734,6 +4808,7 @@ const supportSections = [
   },
   {
     description: 'Percorsi brevi per formare rapidamente chi usa Vygo ogni giorno.',
+    descriptionKey: 'support.description.videos',
     icon: Smartphone,
     id: 'videos',
     titleKey: 'support.videos',
@@ -4850,6 +4925,7 @@ const supportSections = [
   },
   {
     description: 'Funzioni avanzate pensate per aumentare controllo, prevenzione e qualita operativa.',
+    descriptionKey: 'support.description.vision',
     icon: ShieldCheck,
     id: 'vision',
     titleKey: 'support.vision',
@@ -19750,10 +19826,10 @@ function SupportWorkspace({ t }) {
           </div>
           <ActiveIcon size={20} />
         </div>
-        <p className="support-section-description">{activeSection.description}</p>
+        <p className="support-section-description">{t(activeSection.descriptionKey) || activeSection.description}</p>
         {isTrainingSection ? (
           <div className="support-training-layout">
-            <div className="support-training-list" aria-label="Argomenti formazione">
+            <div className="support-training-list" aria-label={t('support.trainingTopics')}>
               {activeSection.items.map((item, index) => (
                 <button
                   className={activeTrainingItem?.title === item.title ? 'support-training-card is-active' : 'support-training-card'}
@@ -19763,16 +19839,16 @@ function SupportWorkspace({ t }) {
                 >
                   <span>{String(index + 1).padStart(2, '0')}</span>
                   <strong>{item.title}</strong>
-                  <b>{activeTrainingItem?.title === item.title ? 'Aperta' : 'Apri guida'}</b>
+                  <b>{activeTrainingItem?.title === item.title ? t('support.opened') : t('support.openGuide')}</b>
                   <small>{item.body}</small>
                   <ChevronRight size={16} />
                 </button>
               ))}
             </div>
             {activeTrainingItem && (
-              <section className="support-training-detail" aria-label={`Guida ${activeTrainingItem.title}`}>
+              <section className="support-training-detail" aria-label={`${t('support.detailedGuide')} ${activeTrainingItem.title}`}>
                 <div className="support-training-detail-head">
-                  <p className="overline">Guida dettagliata</p>
+                  <p className="overline">{t('support.detailedGuide')}</p>
                   <h3>{activeTrainingItem.title}</h3>
                   <span>{activeTrainingItem.body}</span>
                 </div>
