@@ -1,7 +1,7 @@
 {
   "name": "Vygo",
   "short_name": "Vygo",
-  "description": "Radar operativo per aziende di trasporto: dashboard, app autisti, scadenze, documenti, chat e costi.",
+  "description": "Scadenze, documenti, check, guasti e chat per aziende logistica e autisti.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
